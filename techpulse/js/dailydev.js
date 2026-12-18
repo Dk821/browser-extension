@@ -11,7 +11,7 @@ export const hasAccess = () => chrome.permissions.contains({ origins: [ORIGIN] }
 // Settings (local only)
 export async function getSettings() {
   const s = await chrome.storage.local.get({ source: 'hn', ddToken: '' });
-  return { source: s.source === 'dd' ? 'dd' : 'hn', token: String(s.ddToken || '') };
+  return { source: ['dd', 'bsky'].includes(s.source) ? s.source : 'hn', token: String(s.ddToken || '') };
 }
 export const saveSettings = ({ source, token }) => chrome.storage.local.set({ source, ddToken: token });
 

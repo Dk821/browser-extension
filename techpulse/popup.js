@@ -1,5 +1,6 @@
 import { loadStories, clearCache } from './js/api.js';
 import { filterByCategory, labelFor, searchStories } from './js/filters.js';
+import * as bsky from './js/bluesky.js';
 import * as dd from './js/dailydev.js';
 import * as thumbs from './js/thumbs.js';
 import { relativeTime, formatCount, formatDate, discussionUrl } from './js/utils.js';
@@ -28,7 +29,21 @@ const DD_TABS = {
   opensource: { path: 'feeds/tag/opensource', label: 'Open Source' },
   devops: { path: 'feeds/tag/devops', label: 'DevOps' },
 };
+// Bluesky tabs: public curated feeds (third-party feed generators)
+const BSKY_TABS = {
+  tech: { feedUri: 'at://did:plc:ke6e3skfhjdsnky5d3ojauh3/app.bsky.feed.generator/news-tech', label: 'Tech News' },
+  flipboard: { feedUri: 'at://did:plc:cndfx4udwgvpjaakvxvh7wm5/app.bsky.feed.generator/flipboard-tech', label: 'Flipboard' },
+  opensource: { feedUri: 'at://did:plc:tenurhgjptubkk5zf5qhi3og/app.bsky.feed.generator/h-opensource', label: 'Open Source' },
+  security: { feedUri: 'at://did:plc:pcievrygrnjjg5ni7mjfgctb/app.bsky.feed.generator/hacker', label: 'Security' },
+  ai: { feedUri: 'at://did:plc:rwvx7nvhwavvyi75m43lup6z/app.bsky.feed.generator/criticalai', label: 'AI & Tech' },
+};
+const SOURCES = { hn: HN_TABS, dd: DD_TABS, bsky: BSKY_TABS };
 let TABS = HN_TABS;
+
+// Cursor-paged sources (daily.dev, Bluesky) share one loader shape.
+const pagedLoader = (cfg) => (cursor) => (cfg.path
+  ? dd.loadPage(cfg.path, { token: state.token, cursor })
+  : bsky.loadPage(cfg.feedUri, { cursor }));
 
 const $list = document.getElementById('list');
 const $search = document.getElementById('search');
@@ -86,8 +101,8 @@ function syncFromPool(tab) {
 
 async function fetchFirst(tab) {
   const cfg = TABS[tab];
-  if (cfg.path) {
-    const r = await dd.loadPage(cfg.path, { token: state.token });
+  if (cfg.path || cfg.feedUri) {
+    const r = await pagedLoader(cfg)('');
     const d = { stories: r.stories, cursor: r.cursor, exhausted: r.exhausted };
     tabData.set(tab, d);
     return d;
@@ -104,9 +119,9 @@ async function fetchFirst(tab) {
 
 async function fetchMore(tab) {
   const cfg = TABS[tab];
-  if (cfg.path) {
+  if (cfg.path || cfg.feedUri) {
     const d = tabData.get(tab);
-    const r = await dd.loadPage(cfg.path, { token: state.token, cursor: d.cursor });
+    const r = await pagedLoader(cfg)(d.cursor);
     const ids = new Set(d.stories.map((x) => x.id));
     d.stories = d.stories.concat(r.stories.filter((x) => !ids.has(x.id)));
     d.cursor = r.cursor;
@@ -441,9 +456,12 @@ function buildTabs() {
 
 function applySource(source) {
   state.source = source;
-  TABS = source === 'dd' ? DD_TABS : HN_TABS;
-  $thumbs.hidden = source === 'dd' || !thumbs.hasPermissionApi();
-  $footer.textContent = source === 'dd' ? 'Powered by daily.dev API · Your token stays local' : 'Powered by Hacker News API · Privacy First';
+  TABS = SOURCES[source] || HN_TABS;
+  $thumbs.hidden = source !== 'hn' || !thumbs.hasPermissionApi();
+  $footer.textContent = {
+    dd: 'Powered by daily.dev API · Your token stays local',
+    bsky: 'Powered by Bluesky public feeds · No account needed',
+  }[source] || 'Powered by Hacker News API · Privacy First';
   buildTabs();
   resetCaches();
   state.query = '';
@@ -469,7 +487,8 @@ function showSettings(show) {
 $settings.addEventListener('click', () => showSettings($panel.hidden));
 
 document.getElementById('save').addEventListener('click', async () => {
-  const source = document.querySelector('input[name="source"]:checked')?.value === 'dd' ? 'dd' : 'hn';
+  const picked = document.querySelector('input[name="source"]:checked')?.value;
+  const source = SOURCES[picked] ? picked : 'hn';
   const token = $token.value.trim();
   if (source === 'dd') {
     if (!token) { $msg.textContent = 'Paste your daily.dev token to use this source.'; return; }
@@ -496,5 +515,5 @@ document.getElementById('clear-token').addEventListener('click', async () => {
   let saved = { source: 'hn', token: '' };
   try { saved = await dd.getSettings(); } catch { /* storage unavailable */ }
   state.token = saved.token;
-  applySource(saved.source === 'dd' && saved.token ? 'dd' : 'hn');
+  applySource(saved.source === 'bsky' || (saved.source === 'dd' && saved.token) ? saved.source : 'hn');
 })();

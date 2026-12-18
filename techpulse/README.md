@@ -29,6 +29,9 @@ The image button in the header turns on article previews: a 2-line description (
 ## Optional daily.dev source
 Open the gear icon to switch the news source to daily.dev. Every daily.dev API endpoint needs a personal access token from your own daily.dev account (https://app.daily.dev/settings/api), so this is opt-in: Hacker News stays the default and needs no account. When you save a token, the browser asks for access to `api.daily.dev`; the token is stored in `chrome.storage.local` and sent only to api.daily.dev. "Remove token" deletes it and returns to Hacker News. daily.dev tabs: Popular, Discussed, and the AI / Web Dev / Open Source / DevOps tags, with Load more via cursor pagination. Cards include daily.dev's summary and image. The tag slugs were checked against the live API.
 
+## Optional Bluesky source
+In the gear menu choose **Bluesky** for tech news shared on Bluesky. It uses public curated feeds (Tech News, Flipboard Tech, Open Source, Security, AI & Tech) via `public.api.bsky.app`; no account, token or extra permission is needed. Only posts that share a link are shown, using the link's title, description and image; likes become the score and the comments link opens the Bluesky post. The feeds are run by third parties and may change or disappear; they are listed in `BSKY_TABS` in `popup.js`. Bluesky's search endpoint requires login, so search stays local.
+
 ## Privacy
 - Permissions: `storage` (only to remember the optional daily.dev choice/token) and required host access to `https://hacker-news.firebaseio.com/*` only (all-sites access is optional, see above)
 - No analytics, tracking, cookies, accounts, storage, history/tab access or remote scripts
