@@ -17,9 +17,18 @@
     "48": "assets/icons/icon48.png",
     "128": "assets/icons/icon128.png"
   },
-  "host_permissions": ["https://hacker-news.firebaseio.com/*"],
-  "permissions": ["storage"],
-  "optional_host_permissions": ["https://*/*", "http://*/*", "https://api.daily.dev/*"],
+  "host_permissions": [
+    "https://hacker-news.firebaseio.com/*",
+    "https://hn.algolia.com/*"
+  ],
+  "permissions": [
+    "storage"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*",
+    "https://api.daily.dev/*"
+  ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'; connect-src https: http:; img-src 'self' https: data:"
   }

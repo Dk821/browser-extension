@@ -218,3 +218,7 @@ h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .2px; }
 .more-sm:hover { color: var(--text); border-color: var(--accent); }
 .state .msg { display: block; }
 .list[hidden], .tabs[hidden] { display: none; }
+
+/* While a server-side search is active the feed tabs don't apply */
+body.searching .tab.active { background: transparent; color: var(--text-2); }
+body.searching .tabs { opacity: .6; }

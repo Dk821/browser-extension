@@ -1,4 +1,4 @@
-import { loadStories, clearCache } from './js/api.js';
+import { loadStories, clearCache, searchHN } from './js/api.js';
 import { filterByCategory, labelFor, searchStories } from './js/filters.js';
 import * as bsky from './js/bluesky.js';
 import * as dd from './js/dailydev.js';
@@ -68,6 +68,8 @@ const state = {
   loadingMore: false,
   moreError: false,
   requestId: 0,
+  term: '', // committed server-side search term ('' = normal feed)
+  sdata: null, // { stories, cursor|page, exhausted } for the active search
 };
 
 // Per-popup-session cache: tab -> { stories, offset, exhausted }. Switching tabs re-uses it.
@@ -146,7 +148,46 @@ async function fetchMore(tab) {
   return d;
 }
 
+/* ---------- server-side search (all data, not only loaded stories) ---------- */
+
+const canSearchRemote = () => state.source === 'hn' || state.source === 'dd';
+
+async function searchPage(term, d) {
+  if (state.source === 'hn') {
+    const page = d ? d.page : 0;
+    const r = await searchHN(term, page);
+    return { stories: r.stories, page: page + 1, exhausted: r.exhausted };
+  }
+  const r = await dd.loadPage('search/posts', { token: state.token, cursor: d ? d.cursor : '', q: term });
+  return { stories: r.stories, cursor: r.cursor, exhausted: r.exhausted };
+}
+
+async function runSearch(term) {
+  const id = ++state.requestId;
+  state.term = term;
+  state.moreError = false;
+  state.loadingMore = false;
+  state.errorMsg = '';
+  state.status = 'loading';
+  state.stories = [];
+  render();
+  try {
+    const d = await searchPage(term, null);
+    if (id !== state.requestId) return;
+    state.sdata = d;
+    state.stories = d.stories;
+    state.exhausted = d.exhausted;
+    state.status = 'ready';
+  } catch (err) {
+    if (id !== state.requestId) return;
+    state.status = 'error';
+    state.errorMsg = err && err.code ? err.message : '';
+  }
+  render();
+}
+
 async function load(tab, { force = false } = {}) {
+  state.term = '';
   if (force) resetCaches();
   const id = ++state.requestId;
   state.tab = tab;
@@ -188,6 +229,18 @@ async function loadMore() {
   state.moreError = false;
   render({ keepScroll: true });
   try {
+    if (state.term) {
+      const term = state.term;
+      const r = await searchPage(term, state.sdata);
+      if (id !== state.requestId) return;
+      const ids = new Set(state.sdata.stories.map((s) => s.id));
+      state.sdata = { ...r, stories: state.sdata.stories.concat(r.stories.filter((s) => !ids.has(s.id))) };
+      state.stories = state.sdata.stories;
+      state.exhausted = r.exhausted;
+      state.loadingMore = false;
+      render({ keepScroll: true });
+      return;
+    }
     const d = await fetchMore(tab);
     if (id !== state.requestId) return;
     state.stories = d.stories;
@@ -312,7 +365,7 @@ function stateBox(kind, heading, body, retry) {
   if (retry) {
     const b = el('button', 'retry', 'Retry');
     b.type = 'button';
-    b.addEventListener('click', () => load(state.tab, { force: true }));
+    b.addEventListener('click', () => (state.term ? runSearch(state.term) : load(state.tab, { force: true })));
     box.append(document.createElement('br'), b);
   }
   return box;
@@ -338,9 +391,9 @@ function render({ keepScroll = false } = {}) {
   } else if (state.status === 'error') {
     frag.append(stateBox('error', 'Couldnâ€™t load stories', state.errorMsg || 'Check your connection and try again.', true));
   } else {
-    const visible = searchStories(state.stories, state.query);
+    const visible = state.term ? state.stories : searchStories(state.stories, state.query);
     if (!state.stories.length) {
-      frag.append(stateBox('empty', 'No matching stories found'));
+      frag.append(stateBox('empty', state.term ? `No results for “${state.term}”` : 'No matching stories found'));
     } else if (!visible.length) {
       frag.append(stateBox('empty', 'No results for your search'));
     } else {
@@ -356,12 +409,15 @@ function render({ keepScroll = false } = {}) {
 
 $tabs.addEventListener('click', (e) => {
   const btn = e.target.closest('.tab');
-  if (!btn || btn.dataset.tab === state.tab) return;
+  if (!btn || (btn.dataset.tab === state.tab && !state.term)) return;
   for (const t of $tabs.querySelectorAll('.tab')) {
     const on = t === btn;
     t.classList.toggle('active', on);
     t.setAttribute('aria-selected', String(on));
   }
+  $search.value = '';
+  state.query = '';
+  document.body.classList.remove('searching');
   load(btn.dataset.tab);
 });
 
@@ -377,12 +433,29 @@ $tabs.addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 
+let searchTimer = 0;
+function commitSearch() {
+  clearTimeout(searchTimer);
+  const term = $search.value.trim();
+  document.body.classList.toggle('searching', !!term && canSearchRemote());
+  if (term && canSearchRemote()) {
+    if (term !== state.term) runSearch(term);
+  } else if (state.term) {
+    load(state.tab); // box cleared: back to the feed (cached)
+  }
+}
 $search.addEventListener('input', () => {
   state.query = $search.value;
-  if (state.status === 'ready') render(); // local filter only, no network
+  if (canSearchRemote()) {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(commitSearch, 350);
+  } else if (state.status === 'ready') {
+    render(); // Bluesky has no public search: filter loaded posts only
+  }
 });
+$search.addEventListener('keydown', (e) => { if (e.key === 'Enter') commitSearch(); });
 
-$refresh.addEventListener('click', () => load(state.tab, { force: true }));
+$refresh.addEventListener('click', () => (state.term ? runSearch(state.term) : load(state.tab, { force: true })));
 
 
 /* ---------- optional thumbnails ---------- */
@@ -465,7 +538,10 @@ function applySource(source) {
   buildTabs();
   resetCaches();
   state.query = '';
+  state.term = '';
   $search.value = '';
+  document.body.classList.remove('searching');
+  $search.placeholder = source === 'bsky' ? 'Filter loaded posts…' : 'Search all stories…';
   return load(Object.keys(TABS)[0]);
 }
 

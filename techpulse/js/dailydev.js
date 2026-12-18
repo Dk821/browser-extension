@@ -50,9 +50,10 @@ function toStory(p) {
 }
 
 /** Fetch one cursor page. `path` like 'feeds/popular' or 'feeds/tag/ai'. */
-export async function loadPage(path, { cursor = '', limit = 20, token }) {
+export async function loadPage(path, { cursor = '', limit = 20, token, q: term = '' }) {
   if (!token) throw Object.assign(new Error('Add your daily.dev token in settings'), { code: 'auth' });
   const q = new URLSearchParams({ limit: String(limit) });
+  if (term) q.set('q', term);
   if (cursor) q.set('cursor', cursor);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);

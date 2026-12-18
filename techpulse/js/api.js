@@ -114,3 +114,37 @@ export async function loadStories(feed, { scan = 20, offset = 0 } = {}) {
   if (!stories.length && failed) throw new Error('Could not load stories');
   return { stories, partial: failed > 0, exhausted: feedIds.length <= offset + scan };
 }
+
+/** Search ALL of Hacker News (not just loaded stories) through the public Algolia HN API. */
+export async function searchHN(query, page = 0) {
+  const q = new URLSearchParams({ query, tags: 'story', hitsPerPage: '20', page: String(page) });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(`https://hn.algolia.com/api/v1/search?${q}`, { signal: ctrl.signal, credentials: 'omit' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const stories = (Array.isArray(json.hits) ? json.hits : []).map((h) => {
+      const id = Number(h.objectID);
+      if (!Number.isFinite(id) || typeof h.title !== 'string' || !h.title.trim()) return null;
+      const url = safeUrl(h.url);
+      return {
+        id,
+        title: h.title.trim(),
+        url,
+        host: url ? hostname(url) : '',
+        score: Number.isFinite(h.points) ? h.points : 0,
+        comments: Number.isFinite(h.num_comments) ? h.num_comments : 0,
+        time: Number.isFinite(h.created_at_i) ? h.created_at_i : 0,
+        summary: plainText(h.story_text),
+        by: typeof h.author === 'string' ? h.author : '',
+      };
+    }).filter(Boolean);
+    return { stories, exhausted: page + 1 >= (json.nbPages || 0) };
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('Request timed out');
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
