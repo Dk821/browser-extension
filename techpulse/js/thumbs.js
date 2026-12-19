@@ -3,9 +3,12 @@
 import { safeUrl } from './utils.js';
 
 const ORIGINS = ['https://*/*', 'http://*/*'];
-const MAX_BYTES = 200 * 1024;
+const MAX_BYTES = 512 * 1024; // some sites have very large <head>s
 const TIMEOUT_MS = 6000;
 const CONCURRENCY = 4;
+
+const EXCERPT_BYTES = 1500 * 1024; // the article text comes after the <head>
+const EXCERPT_CHARS = 8000;
 
 const cache = new Map(); // article url -> Promise<string|null>
 let active = 0;
@@ -13,10 +16,14 @@ const queue = [];
 
 export const hasPermissionApi = () => typeof chrome !== 'undefined' && !!chrome.permissions;
 export const isEnabled = () => chrome.permissions.contains({ origins: ORIGINS });
-export const enable = () => chrome.permissions.request({ origins: ORIGINS }); // needs a user gesture
-export const disable = async () => { cache.clear(); return chrome.permissions.remove({ origins: ORIGINS }); };
+export const enable = async () => { // needs a user gesture
+  const ok = await chrome.permissions.request({ origins: ORIGINS });
+  if (ok) { cache.clear(); excerpts.clear(); } // drop previews that failed without access
+  return ok;
+};
+export const disable = async () => { cache.clear(); excerpts.clear(); return chrome.permissions.remove({ origins: ORIGINS }); };
 
-async function readHead(url) {
+async function readPage(url, maxBytes = MAX_BYTES, stopAt = /<\/head>/i) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
@@ -26,12 +33,12 @@ async function readHead(url) {
     const dec = new TextDecoder();
     let text = '';
     let bytes = 0;
-    while (bytes < MAX_BYTES) {
+    while (bytes < maxBytes) {
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.length;
       text += dec.decode(value, { stream: true });
-      if (/<\/head>/i.test(text)) break;
+      if (stopAt && stopAt.test(text)) break;
     }
     reader.cancel().catch(() => {});
     return text;
@@ -47,7 +54,7 @@ function clean(t) {
 async function extract(url) {
   const out = { image: null, description: '' };
   try {
-    const html = await readHead(url);
+    const html = await readPage(url);
     if (!html) return out;
     const doc = new DOMParser().parseFromString(html, 'text/html'); // inert: no scripts/resources load
     const meta = (sel) => {
@@ -67,6 +74,44 @@ async function extract(url) {
     }
   } catch { /* network/timeout: no preview */ }
   return out;
+}
+
+const excerpts = new Map(); // article url -> Promise<string[]>
+
+/** Article text: taken from the block of the page holding the most paragraph text. */
+async function readExcerpt(url) {
+  try {
+    const html = await readPage(url, EXCERPT_BYTES, null);
+    const doc = new DOMParser().parseFromString(html, 'text/html'); // inert: no scripts/resources load
+    const blocks = new Map(); // parent element -> its paragraphs
+    for (const p of doc.querySelectorAll('p')) {
+      if (p.closest('nav, header, footer, aside, figure, form')) continue;
+      const text = p.textContent.replace(/\s+/g, ' ').trim();
+      if (text.length < 60 || /line-clamp/.test(p.className)) continue; // captions, teasers
+      if (!blocks.has(p.parentElement)) blocks.set(p.parentElement, []);
+      blocks.get(p.parentElement).push(text);
+    }
+    const size = (list) => list.reduce((n, t) => n + t.length, 0);
+    const best = [...blocks.keys()].sort((a, b) => size(blocks.get(b)) - size(blocks.get(a)))[0];
+    if (!best) return [];
+    // Within that block keep short lines, lists and headings too.
+    const out = [];
+    for (const node of best.querySelectorAll('p, li, h2, h3, h4')) {
+      if (size(out) >= EXCERPT_CHARS) break;
+      if (node.closest('nav, header, footer, aside, figure, form') && !best.closest('header')) continue;
+      if (node.parentElement.closest('li')) continue; // already part of its list item
+      const text = node.textContent.replace(/\s+/g, ' ').trim();
+      if (text) out.push(node.tagName === 'LI' ? `• ${text}` : text);
+    }
+    return out;
+  } catch {
+    return []; // network/timeout/no access
+  }
+}
+
+export function getExcerpt(url) {
+  if (!excerpts.has(url)) excerpts.set(url, readExcerpt(url));
+  return excerpts.get(url);
 }
 
 function pump() {

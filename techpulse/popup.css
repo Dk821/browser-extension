@@ -86,10 +86,9 @@ h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .2px; }
 .tabs {
   display: flex; gap: var(--sp-1);
   padding: 0 var(--sp-3) var(--sp-2);
-  overflow-x: auto; scrollbar-width: none;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--border);
 }
-.tabs::-webkit-scrollbar { display: none; }
 .tab {
   flex: none;
   padding: 5px 11px;
@@ -101,17 +100,36 @@ h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .2px; }
 .tab:hover { color: var(--text); background: var(--card); }
 .tab.active { color: #fff; background: var(--accent); }
 
+/* Filters (mixed list) */
+.filters { display: flex; gap: var(--sp-2); padding: 0 var(--sp-3) var(--sp-2); border-bottom: 1px solid var(--border); }
+.filters[hidden] { display: none; }
+.filters select {
+  flex: 1; min-width: 0; height: 28px; padding: 0 6px;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font: inherit; font-size: var(--fs-sm); cursor: pointer;
+}
+
 /* List */
 .list {
   flex: 1; min-height: 0;
   overflow-y: auto;
   padding: var(--sp-2) var(--sp-3);
   display: flex; flex-direction: column; gap: var(--sp-2);
-  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
 }
-.list::-webkit-scrollbar { width: 8px; }
-.list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
-.list::-webkit-scrollbar-thumb:hover { background: #3a4558; }
+
+/* Slim rounded scrollbar for the news list, article view and settings.
+   (Setting scrollbar-width / scrollbar-color would override these in Chrome.) */
+.list::-webkit-scrollbar, .panel::-webkit-scrollbar { width: 10px; }
+.list::-webkit-scrollbar-track, .panel::-webkit-scrollbar-track { background: transparent; }
+.list::-webkit-scrollbar-thumb, .panel::-webkit-scrollbar-thumb {
+  min-height: 40px; border-radius: 999px;
+  background: #37445a; background-clip: padding-box; border: 3px solid transparent;
+}
+.list::-webkit-scrollbar-thumb:hover, .panel::-webkit-scrollbar-thumb:hover,
+.list::-webkit-scrollbar-thumb:active, .panel::-webkit-scrollbar-thumb:active {
+  background-color: var(--accent); border-width: 2px;
+}
 
 .card {
   position: relative;
@@ -218,6 +236,29 @@ h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .2px; }
 .more-sm:hover { color: var(--text); border-color: var(--accent); }
 .state .msg { display: block; }
 .list[hidden], .tabs[hidden] { display: none; }
+
+/* Article view */
+.search[hidden] { display: none; }
+.panel > * { flex: none; }
+.back { align-self: flex-start; }
+.detail-media img { display: block; width: 100%; max-height: 210px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--border); }
+.detail-desc { line-height: 1.6; }
+.detail-desc p { margin: 0 0 var(--sp-2); }
+.detail-desc.folded {
+  max-height: 9.6em; overflow: hidden; /* six lines */
+  -webkit-mask-image: linear-gradient(#000 65%, transparent); mask-image: linear-gradient(#000 65%, transparent);
+}
+.detail-extra .more { display: block; }
+.detail-extra:empty, .detail-media:empty { display: none; }
+.row a { text-decoration: none; color: var(--text-2); }
+.row a.retry { color: #fff; }
+
+/* Conversation */
+.talk-toggle { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.thread { display: flex; flex-direction: column; gap: var(--sp-2); }
+.thread[hidden] { display: none; }
+.comment { border-left: 2px solid var(--border); padding-left: var(--sp-2); }
+.comment-text { margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* While a server-side search is active the feed tabs don't apply */
 body.searching .tab.active { background: transparent; color: var(--text-2); }

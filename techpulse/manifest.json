@@ -19,7 +19,12 @@
   },
   "host_permissions": [
     "https://hacker-news.firebaseio.com/*",
-    "https://hn.algolia.com/*"
+    "https://hn.algolia.com/*",
+    "https://rss.beehiiv.com/*",
+    "https://techcrunch.com/*",
+    "https://www.autocarindia.com/*",
+    "https://dev.to/*",
+    "https://www.xda-developers.com/*"
   ],
   "permissions": [
     "storage"

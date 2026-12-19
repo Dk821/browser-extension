@@ -28,6 +28,36 @@ const GITHUB_TERMS = [
   ['self-hosted'], ['self-host'],
 ];
 
+const SECURITY_TERMS = [
+  ['cyber'], ['cybersecurity'], ['cyberattack'], ['cyber attack'], ['security'], ['infosec'], ['vulnerability'],
+  ['vulnerabilities'], ['CVE'], ['zero-day'], ['0-day'], ['exploit'], ['exploited'], ['malware'], ['ransomware'],
+  ['spyware'], ['botnet'], ['backdoor'], ['phishing'], ['hacker'], ['hackers'], ['hacked'], ['hacking'],
+  ['breach'], ['breached'], ['data leak'], ['DDoS'], ['encryption'], ['authentication'], ['passkeys'],
+  ['password'], ['passwords'], ['supply chain attack'], ['prompt injection'], ['privacy'],
+];
+
+// Narrower than Coding: languages and how programs are built.
+const PROGRAMMING_TERMS = [
+  ['programming'], ['programmer'], ['compiler'], ['interpreter'], ['JavaScript'], ['TypeScript'], ['Python'],
+  ['Rust', true], ['Golang'], ['Zig'], ['Kotlin'], ['Swift', true], ['Haskell'], ['Elixir'], ['Clojure'],
+  ['OCaml'], ['Lisp'], ['Java', true], ['PHP'], ['Ruby', true], ['C++'], ['C#'], ['WebAssembly'], ['Wasm'],
+  ['SQL'], ['algorithm'], ['type system'], ['memory safety'], ['concurrency'], ['syntax'], ['regex'],
+];
+
+const AUTO_TERMS = [
+  ['automobile'], ['automotive'], ['automaker'], ['automakers'], ['car'], ['cars'], ['carmaker'], ['vehicle'],
+  ['vehicles'], ['EV'], ['EVs'], ['Tesla'], ['Rivian'], ['Waymo'], ['robotaxi'], ['robotaxis'], ['self-driving'],
+  ['autonomous driving'], ['driverless'], ['autopilot'], ['charging network'], ['motorcycle'], ['e-bike'],
+  ['Toyota'], ['Volkswagen'], ['BMW'], ['Mercedes'], ['Hyundai'], ['BYD'], ['Ford', true], ['General Motors'],
+  ['Transportation', true], // TechCrunch's category name
+];
+
+const SOFTWARE_TERMS = [
+  ['software'], ['app'], ['apps'], ['operating system'], ['Windows', true], ['macOS'], ['Linux'], ['Android'],
+  ['iOS'], ['browser'], ['Chrome'], ['Firefox'], ['extension'], ['plugin'], ['SaaS'], ['firmware'],
+  ['update'], ['release'], ['open source'], ['open-source'],
+];
+
 const GITHUB_HOSTS = ['github.com', 'gitlab.com', 'codeberg.org', 'sr.ht'];
 
 function escapeRe(s) {
@@ -49,10 +79,18 @@ function compile(terms) {
 const matchAI = compile(AI_TERMS);
 const matchCoding = compile(CODING_TERMS);
 const matchGitHub = compile(GITHUB_TERMS);
+const matchSecurity = compile(SECURITY_TERMS);
+const matchProgramming = compile(PROGRAMMING_TERMS);
+const matchAuto = compile(AUTO_TERMS);
+const matchSoftware = compile(SOFTWARE_TERMS);
 
 const matchers = {
   ai: (s) => matchAI(s.title),
   coding: (s) => matchCoding(s.title),
+  security: (s) => matchSecurity(s.title),
+  programming: (s) => matchProgramming(s.title),
+  auto: (s) => matchAuto(s.title),
+  software: (s) => matchSoftware(s.title),
   github: (s) => matchGitHub(s.title) || GITHUB_HOSTS.some((h) => s.host === h || s.host.endsWith('.' + h)),
 };
 
@@ -70,6 +108,7 @@ export function labelFor(story) {
   if (/^show hn\b/i.test(story.title)) return 'Show HN';
   if (/^ask hn\b/i.test(story.title)) return 'Ask HN';
   if (matchers.ai(story)) return 'AI';
+  if (matchers.security(story)) return 'Cyber';
   if (matchers.github(story)) return 'GitHub';
   if (matchers.coding(story)) return 'Coding';
   return 'Tech';

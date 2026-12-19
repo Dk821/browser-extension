@@ -41,13 +41,30 @@
     <button class="tab" role="tab" aria-selected="false" data-tab="ask" type="button">Ask HN</button>
   </nav>
 
+  <div id="filters" class="filters" hidden>
+    <select id="filter-time" aria-label="Filter by time">
+      <option value="0">Any time</option>
+      <option value="6">Last 6 hours</option>
+      <option value="24">Last 24 hours</option>
+      <option value="168">Last 7 days</option>
+    </select>
+  </div>
+
   <main id="list" class="list" role="tabpanel" aria-live="polite" aria-busy="false"></main>
 
+  <section id="detail" class="panel" hidden></section>
+
   <section id="settings-panel" class="panel" hidden>
-    <h2>News source</h2>
-    <label class="radio"><input type="radio" name="source" value="hn"> Hacker News <small>(default, no account)</small></label>
-    <label class="radio"><input type="radio" name="source" value="dd"> daily.dev <small>(needs your own token)</small></label>
-    <label class="radio"><input type="radio" name="source" value="bsky"> Bluesky <small>(public feeds, no account)</small></label>
+    <h2>News sources</h2>
+    <p class="hint">Tick the news to collect and show. With more than one ticked, their stories are mixed into one list.</p>
+    <label class="radio"><input type="checkbox" name="source" value="hn"> Hacker News <small>(default, no account)</small></label>
+    <label class="radio"><input type="checkbox" name="source" value="dd"> daily.dev <small>(needs your own token)</small></label>
+    <label class="radio"><input type="checkbox" name="source" value="bsky"> Bluesky <small>(public feeds, no account)</small></label>
+    <label class="radio"><input type="checkbox" name="source" value="rss"> Rundown AI <small>(newsletter RSS, no account)</small></label>
+    <label class="radio"><input type="checkbox" name="source" value="tc"> TechCrunch <small>(news RSS, no account)</small></label>
+    <label class="radio"><input type="checkbox" name="source" value="ac"> Autocar India <small>(car and bike news, no account)</small></label>
+    <label class="radio"><input type="checkbox" name="source" value="dev"> DEV Community <small>(developer articles, no account)</small></label>
+    <label class="radio"><input type="checkbox" name="source" value="xda"> XDA Developers <small>(news RSS, no account)</small></label>
     <label class="field" for="token">daily.dev personal access token</label>
     <input id="token" type="password" placeholder="Paste token" autocomplete="off" spellcheck="false">
     <p class="hint">Create one at <a href="https://app.daily.dev/settings/api" target="_blank" rel="noopener noreferrer">daily.dev settings → API</a>. The token is stored only in this browser and sent only to api.daily.dev. Saving asks the browser for access to api.daily.dev.</p>

@@ -1,7 +1,10 @@
 import { loadStories, clearCache, searchHN } from './js/api.js';
-import { filterByCategory, labelFor, searchStories } from './js/filters.js';
+import { filterByCategory, matchesCategory, labelFor, searchStories } from './js/filters.js';
 import * as bsky from './js/bluesky.js';
+import * as devto from './js/devto.js';
 import * as dd from './js/dailydev.js';
+import * as rss from './js/rss.js';
+import * as conversations from './js/comments.js';
 import * as thumbs from './js/thumbs.js';
 import { relativeTime, formatCount, formatDate, discussionUrl } from './js/utils.js';
 
@@ -10,12 +13,19 @@ const POOL_CHUNK = 100; // top-feed ids scanned per step for the AI / Coding / G
 const MAX_CHUNKS = 3; // max steps per Load more click
 const MIN_NEW = 10; // stop scanning once this many new matches were found
 
+// The Rundown AI RSS feed
+const RUNDOWN = { rss: 'https://rss.beehiiv.com/feeds/2R3C6Bt5wj.xml', label: 'Rundown AI' };
+const TECHCRUNCH = { rss: 'https://techcrunch.com/feed/', label: 'TechCrunch' };
+const AUTOCAR = { rss: 'https://www.autocarindia.com/news-sitemap.xml', label: 'Autocar India' };
+const XDA = { rss: 'https://www.xda-developers.com/feed/', label: 'XDA Developers' };
+
 // tab -> how to obtain its stories
 const HN_TABS = {
   top: { feed: 'top', label: 'Top' },
   latest: { feed: 'new', label: 'Latest' },
   ai: { feed: 'top', filter: 'ai', label: 'AI' },
   coding: { feed: 'top', filter: 'coding', label: 'Coding' },
+  cyber: { feed: 'top', filter: 'security', label: 'Cyber' },
   github: { feed: 'top', filter: 'github', label: 'GitHub' },
   show: { feed: 'show', label: 'Show HN' },
   ask: { feed: 'ask', label: 'Ask HN' },
@@ -25,9 +35,15 @@ const DD_TABS = {
   popular: { path: 'feeds/popular', label: 'Popular' },
   discussed: { path: 'feeds/discussed', label: 'Discussed' },
   ai: { path: 'feeds/tag/ai', label: 'AI' },
-  webdev: { path: 'feeds/tag/webdev', label: 'Web Dev' },
   opensource: { path: 'feeds/tag/opensource', label: 'Open Source' },
   devops: { path: 'feeds/tag/devops', label: 'DevOps' },
+};
+// DEV Community tabs (public API)
+const DEV_TABS = {
+  top: { devto: 'articles?top=7', label: 'Top' },
+  latest: { devto: 'articles/latest', label: 'Latest' },
+  ai: { devto: 'articles?tag=ai&top=7', label: 'AI' },
+  programming: { devto: 'articles?tag=programming&top=7', label: 'Programming' },
 };
 // Bluesky tabs: public curated feeds (third-party feed generators)
 const BSKY_TABS = {
@@ -37,13 +53,35 @@ const BSKY_TABS = {
   security: { feedUri: 'at://did:plc:pcievrygrnjjg5ni7mjfgctb/app.bsky.feed.generator/hacker', label: 'Security' },
   ai: { feedUri: 'at://did:plc:rwvx7nvhwavvyi75m43lup6z/app.bsky.feed.generator/criticalai', label: 'AI & Tech' },
 };
-const SOURCES = { hn: HN_TABS, dd: DD_TABS, bsky: BSKY_TABS };
+const SOURCES = { hn: HN_TABS, dd: DD_TABS, bsky: BSKY_TABS, rss: { rundown: RUNDOWN }, tc: { techcrunch: TECHCRUNCH }, ac: { autocar: AUTOCAR }, dev: DEV_TABS, xda: { xda: XDA } };
+const NAMES = { hn: 'Hacker News', dd: 'daily.dev', bsky: 'Bluesky', rss: 'Rundown AI', tc: 'TechCrunch', ac: 'Autocar India', dev: 'DEV Community', xda: 'XDA Developers' };
+// What each source contributes when several are ticked
+const MAIN = { hn: HN_TABS.top, dd: DD_TABS.popular, bsky: BSKY_TABS.tech, rss: RUNDOWN, tc: TECHCRUNCH, ac: AUTOCAR, dev: DEV_TABS.top, xda: XDA };
 let TABS = HN_TABS;
+// Tabs over the mixed list; they filter or re-order what is loaded (no extra requests)
+const TOPICS = {
+  '': 'All', popular: 'Popular', discussed: 'Discussed', ai: 'AI', software: 'Software',
+  coding: 'Coding', trending: 'Trending', programming: 'Programming', security: 'Cyber', auto: 'Automobile',
+};
+// Points weighed against age, so fresh stories that are rising come first
+const heat = (s) => (s.score || 0) / ((Math.max(0, Date.now() / 1000 - s.time) / 3600 + 2) ** 1.5);
+const RANKS = {
+  popular: (s) => s.score || 0,
+  discussed: (s) => s.comments || 0,
+  trending: heat,
+};
+
+/** One source keeps its own tabs; several are shown as a single mixed list. */
+function tabsFor(sources) {
+  return sources.length === 1 ? SOURCES[sources[0]] : { all: { mix: sources, label: 'All' } };
+}
 
 // Cursor-paged sources (daily.dev, Bluesky) share one loader shape.
-const pagedLoader = (cfg) => (cursor) => (cfg.path
-  ? dd.loadPage(cfg.path, { token: state.token, cursor })
-  : bsky.loadPage(cfg.feedUri, { cursor }));
+const pagedLoader = (cfg) => (cursor) => {
+  if (cfg.path) return dd.loadPage(cfg.path, { token: state.token, cursor });
+  if (cfg.devto) return devto.loadPage(cfg.devto, { cursor });
+  return bsky.loadPage(cfg.feedUri, { cursor });
+};
 
 const $list = document.getElementById('list');
 const $search = document.getElementById('search');
@@ -57,7 +95,9 @@ const $footer = document.getElementById('footer-text');
 let observer = null;
 
 const state = {
-  source: 'hn', // hn | dd
+  sources: ['hn'], // ticked in settings: hn | dd | bsky | rss
+  topic: '', // topic tab of the mixed list
+  failed: [], // sources that did not load in the mixed list
   token: '',
   errorMsg: '',
   tab: 'top',
@@ -101,35 +141,55 @@ function syncFromPool(tab) {
   return d;
 }
 
+/** One page from a single feed; `prev` is the previous page of the same feed. */
+async function fetchPage(cfg, prev) {
+  // The RSS feed comes as a single document, so there is nothing more to load.
+  if (cfg.rss) return { stories: await rss.loadFeed(cfg.rss, cfg.label), exhausted: true };
+  if (cfg.path || cfg.feedUri || cfg.devto) return pagedLoader(cfg)(prev ? prev.cursor : '');
+  const offset = prev ? prev.offset : 0;
+  const r = await loadStories(cfg.feed, { scan: PAGE, offset });
+  return { stories: r.stories, offset: offset + PAGE, exhausted: r.exhausted };
+}
+
+const storyKey = (s) => s.url || s.id;
+
+/** Next page of every ticked source, newest first. A failing source doesn't hide the others. */
+async function fetchMix(tab, prev) {
+  const parts = { ...(prev && prev.parts) };
+  const due = TABS[tab].mix.filter((k) => !parts[k]?.exhausted);
+  const results = await Promise.allSettled(due.map((k) => fetchPage(MAIN[k], parts[k])));
+  if (due.length && results.every((r) => r.status === 'rejected')) throw results[0].reason;
+
+  const stories = prev ? [...prev.stories] : [];
+  const seen = new Set(stories.map(storyKey));
+  const failed = [];
+  results.forEach((r, i) => {
+    const k = due[i];
+    if (r.status === 'rejected') { failed.push(NAMES[k]); return; }
+    parts[k] = r.value;
+    for (const s of r.value.stories) {
+      if (seen.has(storyKey(s))) continue;
+      seen.add(storyKey(s));
+      stories.push({ ...s, source: k, label: NAMES[k], tag: s.tags || s.label });
+    }
+  });
+  stories.sort((a, b) => (b.time || 0) - (a.time || 0));
+  return { stories, parts, failed, exhausted: TABS[tab].mix.every((k) => parts[k]?.exhausted) };
+}
+
 async function fetchFirst(tab) {
   const cfg = TABS[tab];
-  if (cfg.path || cfg.feedUri) {
-    const r = await pagedLoader(cfg)('');
-    const d = { stories: r.stories, cursor: r.cursor, exhausted: r.exhausted };
-    tabData.set(tab, d);
-    return d;
-  }
   if (cfg.filter) {
     if (!pool.all.length) await extendPool();
     return syncFromPool(tab);
   }
-  const r = await loadStories(cfg.feed, { scan: PAGE, offset: 0 });
-  const d = { stories: r.stories, offset: PAGE, exhausted: r.exhausted };
+  const d = cfg.mix ? await fetchMix(tab) : await fetchPage(cfg);
   tabData.set(tab, d);
   return d;
 }
 
 async function fetchMore(tab) {
   const cfg = TABS[tab];
-  if (cfg.path || cfg.feedUri) {
-    const d = tabData.get(tab);
-    const r = await pagedLoader(cfg)(d.cursor);
-    const ids = new Set(d.stories.map((x) => x.id));
-    d.stories = d.stories.concat(r.stories.filter((x) => !ids.has(x.id)));
-    d.cursor = r.cursor;
-    d.exhausted = r.exhausted;
-    return d;
-  }
   if (cfg.filter) {
     const before = syncFromPool(tab).stories.length;
     // Keep scanning deeper into the feed until enough new matches turn up (bounded).
@@ -139,21 +199,30 @@ async function fetchMore(tab) {
     }
     return syncFromPool(tab);
   }
-  const d = tabData.get(tab);
-  const r = await loadStories(cfg.feed, { scan: PAGE, offset: d.offset });
-  const ids = new Set(d.stories.map((s) => s.id));
-  d.stories = d.stories.concat(r.stories.filter((s) => !ids.has(s.id)));
-  d.offset += PAGE;
-  d.exhausted = r.exhausted;
+  const prev = tabData.get(tab);
+  let d;
+  if (cfg.mix) {
+    d = await fetchMix(tab, prev);
+  } else {
+    const r = await fetchPage(cfg, prev);
+    const ids = new Set(prev.stories.map((s) => s.id));
+    d = { ...r, stories: prev.stories.concat(r.stories.filter((s) => !ids.has(s.id))) };
+  }
+  tabData.set(tab, d);
   return d;
 }
 
 /* ---------- server-side search (all data, not only loaded stories) ---------- */
 
-const canSearchRemote = () => state.source === 'hn' || state.source === 'dd';
+// Which server can search the current tab (null = filter the loaded stories instead).
+function remoteSource() {
+  if (state.sources.length > 1) return null;
+  return ['hn', 'dd'].includes(state.sources[0]) ? state.sources[0] : null;
+}
+const canSearchRemote = () => Boolean(remoteSource());
 
 async function searchPage(term, d) {
-  if (state.source === 'hn') {
+  if (remoteSource() === 'hn') {
     const page = d ? d.page : 0;
     const r = await searchHN(term, page);
     return { stories: r.stories, page: page + 1, exhausted: r.exhausted };
@@ -168,6 +237,7 @@ async function runSearch(term) {
   state.moreError = false;
   state.loadingMore = false;
   state.errorMsg = '';
+  state.failed = [];
   state.status = 'loading';
   state.stories = [];
   render();
@@ -177,6 +247,7 @@ async function runSearch(term) {
     state.sdata = d;
     state.stories = d.stories;
     state.exhausted = d.exhausted;
+    state.failed = d.failed || [];
     state.status = 'ready';
   } catch (err) {
     if (id !== state.requestId) return;
@@ -194,11 +265,14 @@ async function load(tab, { force = false } = {}) {
   state.moreError = false;
   state.loadingMore = false;
   state.errorMsg = '';
+  state.failed = [];
+  $search.placeholder = canSearchRemote() ? 'Search all stories…' : 'Filter loaded stories…';
 
   if (tabData.has(tab)) {
     const d = TABS[tab].filter ? syncFromPool(tab) : tabData.get(tab);
     state.stories = d.stories;
     state.exhausted = d.exhausted;
+    state.failed = d.failed || [];
     state.status = 'ready';
     render();
     return;
@@ -212,6 +286,7 @@ async function load(tab, { force = false } = {}) {
     if (id !== state.requestId) return; // user moved on
     state.stories = d.stories;
     state.exhausted = d.exhausted;
+    state.failed = d.failed || [];
     state.status = 'ready';
   } catch (err) {
     if (id !== state.requestId) return;
@@ -245,6 +320,7 @@ async function loadMore() {
     if (id !== state.requestId) return;
     state.stories = d.stories;
     state.exhausted = d.exhausted;
+    state.failed = d.failed || [];
   } catch {
     if (id !== state.requestId) return;
     state.moreError = true;
@@ -307,21 +383,29 @@ function card(story) {
   title.target = '_blank';
   title.rel = 'noopener noreferrer';
   title.title = hasArticle ? story.title : `${story.title} (Hacker News discussion)`;
+  title.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return; // still opens in a new tab / window
+    e.preventDefault();
+    openDetail(story);
+  });
 
   const meta = el('div', 'meta');
-  meta.append(
-    el('span', 'label', story.label || labelFor(story)),
-    stat('up', formatCount(story.score), `${story.score} points`),
-  );
+  meta.append(el('span', 'label', story.label || labelFor(story)));
+  if (story.score != null) meta.append(stat('up', formatCount(story.score), `${story.score} points`));
 
   const comments = el('a', 'comments');
   comments.href = discuss;
   comments.target = '_blank';
   comments.rel = 'noopener noreferrer';
-  comments.title = 'Open Hacker News discussion';
-  comments.setAttribute('aria-label', `${story.comments} comments, open discussion`);
+  comments.title = 'Show conversation';
+  comments.setAttribute('aria-label', `${story.comments} comments, show conversation`);
+  comments.addEventListener('click', (e) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    openDetail(story, { talk: true });
+  });
   comments.append(icon(ICONS.comment), document.createTextNode(formatCount(story.comments)));
-  meta.append(comments);
+  if (story.comments > 0) meta.append(comments);
 
   const when = relativeTime(story.time);
   if (when) {
@@ -351,7 +435,7 @@ function card(story) {
     img.addEventListener('error', () => { img.remove(); art.classList.remove('has-thumb'); }, { once: true });
     img.src = story.image;
     art.append(img);
-  } else if (state.source === 'hn' && thumbsOn && hasArticle) {
+  } else if (thumbsOn && !story.discussUrl && hasArticle) { // only HN stories lack discussUrl
     art.dataset.url = story.url;
     observer?.observe(art);
   }
@@ -391,11 +475,13 @@ function render({ keepScroll = false } = {}) {
   } else if (state.status === 'error') {
     frag.append(stateBox('error', 'Couldn’t load stories', state.errorMsg || 'Check your connection and try again.', true));
   } else {
-    const visible = state.term ? state.stories : searchStories(state.stories, state.query);
+    if (state.failed.length) frag.append(el('p', 'hint', `Couldn’t load ${state.failed.join(', ')}. Press refresh to try again.`));
+    let visible = state.term ? state.stories : searchStories(state.stories, state.query);
+    if (state.sources.length > 1) visible = applyFilters(visible);
     if (!state.stories.length) {
-      frag.append(stateBox('empty', state.term ? `No results for �${state.term}�` : 'No matching stories found'));
+      frag.append(stateBox('empty', state.term ? `No results for “${state.term}”` : 'No matching stories found'));
     } else if (!visible.length) {
-      frag.append(stateBox('empty', 'No results for your search'));
+      frag.append(stateBox('empty', 'No stories match your search or filters'));
     } else {
       for (const s of visible) frag.append(card(s));
     }
@@ -405,15 +491,227 @@ function render({ keepScroll = false } = {}) {
   $list.scrollTop = keepScroll ? prevScroll : 0;
 }
 
+/* ---------- filters (mixed list) ---------- */
+
+const $filters = document.getElementById('filters');
+const $byTime = document.getElementById('filter-time');
+
+function applyFilters(stories) {
+  const hours = Number($byTime.value) || 0; // 0 = any time
+  const since = hours ? Date.now() / 1000 - hours * 3600 : 0;
+  const list = stories.filter((s) => (!since || s.time >= since) && matchesTopic(s));
+  const rank = RANKS[state.topic]; // otherwise keep newest first
+  return rank ? list.sort((a, b) => rank(b) - rank(a)) : list;
+}
+
+// Look at the summary and daily.dev tag too; everything from The Rundown AI counts as AI.
+function matchesTopic(s) {
+  if (!state.topic || (state.topic === 'ai' && s.source === 'rss') || (state.topic === 'auto' && s.source === 'ac')) return true;
+  // RSS feeds have no points or comments, so they can't be ranked by them
+  if (RANKS[state.topic]) return RANKS[state.topic](s) > 0;
+  return matchesCategory(state.topic, { title: `${s.title} ${s.summary || ''} ${s.tag || ''}`, host: s.host || '' });
+}
+
+function resetFilters(sources) {
+  $byTime.value = '0';
+  $filters.hidden = sources.length < 2;
+}
+
+$byTime.addEventListener('change', () => { if (state.status === 'ready') render(); });
+
+/* ---------- article view inside the popup ---------- */
+
+const $detail = document.getElementById('detail');
+let detailStory = null;
+let listScroll = 0;
+
+function setView(view) { // 'list' | 'settings' | 'detail'
+  const list = view === 'list';
+  if (!list && !$list.hidden) listScroll = $list.scrollTop;
+  $list.hidden = !list;
+  $tabs.hidden = !list;
+  $filters.hidden = !list || state.sources.length < 2;
+  document.querySelector('.search').hidden = view === 'detail';
+  $panel.hidden = view !== 'settings';
+  $detail.hidden = view !== 'detail';
+  $settings.setAttribute('aria-expanded', String(view === 'settings'));
+  if (list) $list.scrollTop = listScroll;
+  if (view !== 'detail') detailStory = null;
+}
+
+function link(href, className, text) {
+  return Object.assign(el('a', className, text), { href, target: '_blank', rel: 'noopener noreferrer' });
+}
+
+// Which conversation a story has. RSS stories have none.
+function commentsLoader(story) {
+  if (!(story.comments > 0)) return null;
+  if (story.atUri) return () => conversations.bluesky(story.atUri);
+  if (story.devtoId) return () => conversations.devTo(story.devtoId);
+  if (story.ddId) return () => conversations.dailyDev(story.ddId, state.token);
+  return story.discussUrl ? null : () => conversations.hackerNews(story.id); // only HN stories lack discussUrl
+}
+
+function conversation(story, load) {
+  const toggle = el('button', 'more talk-toggle');
+  toggle.type = 'button';
+  toggle.append(icon(ICONS.comment, 14), document.createTextNode(`${formatCount(story.comments)} comments`));
+  toggle.setAttribute('aria-expanded', 'false');
+  const thread = el('div', 'thread');
+  thread.hidden = true;
+  let loaded = false;
+
+  const fill = async () => {
+    thread.replaceChildren(el('p', 'hint', 'Loading conversation…'));
+    try {
+      const list = await load();
+      if (detailStory !== story) return;
+      loaded = true;
+      thread.replaceChildren(...list.map((c) => {
+        const item = el('div', 'comment');
+        item.style.marginLeft = `${c.depth * 10}px`;
+        item.append(el('p', 'hint', [c.author, relativeTime(c.time)].filter(Boolean).join(' · ')), el('p', 'comment-text', c.text));
+        return item;
+      }));
+      if (!list.length) thread.append(el('p', 'hint', 'No comments to show.'));
+      else if (list.length < story.comments) thread.append(el('p', 'hint', 'Not every reply is shown here. Use Discussion to see them all.'));
+    } catch (err) {
+      if (detailStory !== story) return;
+      thread.replaceChildren(el('p', 'hint', `Couldn’t load the conversation (${err.message}). Click the comments button twice to retry.`));
+    }
+  };
+
+  const show = () => {
+    thread.hidden = !thread.hidden;
+    toggle.setAttribute('aria-expanded', String(!thread.hidden));
+    if (!thread.hidden && !loaded) fill();
+  };
+  toggle.addEventListener('click', show);
+  return { toggle, thread, show };
+}
+
+function openDetail(story, { talk = false } = {}) {
+  setView('detail');
+  detailStory = story;
+
+  const back = el('button', 'more-sm back', '← Back');
+  back.type = 'button';
+  back.addEventListener('click', () => setView('list'));
+
+  const media = el('div', 'detail-media');
+  const desc = el('div', 'detail-desc', story.summary || '');
+  const extra = el('div', 'detail-extra');
+  const meta = [story.label || labelFor(story), story.host, relativeTime(story.time)].filter(Boolean).join(' · ');
+
+  const actions = el('div', 'row');
+  const discuss = story.discussUrl || discussionUrl(story.id);
+  if (story.url) actions.append(link(story.url, 'retry', 'Read full article'));
+  if (discuss !== story.url) actions.append(link(discuss, 'more-sm', 'Discussion'));
+
+  const load = commentsLoader(story);
+  const chat = load ? conversation(story, load) : null;
+  $detail.replaceChildren(back, media, el('h2', null, story.title), el('p', 'hint', meta), desc, extra, actions,
+    ...(chat ? [chat.toggle, chat.thread] : []));
+  $detail.scrollTop = 0;
+  back.focus();
+  if (chat && talk) {
+    chat.show();
+    chat.toggle.scrollIntoView({ block: 'start' });
+  }
+  fillDetail(story, { media, desc, extra });
+}
+
+function showImage(media, src) {
+  const img = document.createElement('img');
+  img.alt = '';
+  img.referrerPolicy = 'no-referrer';
+  img.addEventListener('error', () => img.remove(), { once: true });
+  img.src = src;
+  media.replaceChildren(img);
+}
+
+/** Long text starts folded, with a Read more / Show less button under it. */
+function foldText(desc, extra) {
+  if (desc.textContent.length <= 500) return;
+  desc.classList.add('folded');
+  const b = el('button', 'more', 'Read more');
+  b.type = 'button';
+  b.setAttribute('aria-expanded', 'false');
+  b.addEventListener('click', () => {
+    const folded = desc.classList.toggle('folded');
+    b.textContent = folded ? 'Read more' : 'Show less';
+    b.setAttribute('aria-expanded', String(!folded));
+    if (folded) desc.scrollIntoView({ block: 'nearest' });
+  });
+  extra.append(b);
+}
+
+/** Show what the feed gave, then add the opening of the article from its page. */
+async function fillDetail(story, { media, desc, extra }) {
+  if (story.image) showImage(media, story.image);
+  if (!story.url) {
+    if (!desc.textContent) desc.textContent = 'No description for this story.';
+    return;
+  }
+  extra.textContent = 'Loading article…';
+  // Works for sites the extension may read (TechCrunch, Autocar India, or all sites once previews are allowed).
+  const needPreview = !story.image || !story.summary;
+  const [preview, written, page] = await Promise.all([
+    needPreview ? thumbs.getPreview(story.url) : null,
+    story.ddId ? dd.loadContent(story.ddId, state.token) : [],
+    thumbs.getExcerpt(story.url),
+  ]);
+  const paragraphs = written.length ? written : page;
+  if (detailStory !== story) return; // closed or switched
+  extra.textContent = '';
+  if (!story.image && preview?.image) showImage(media, preview.image);
+  if (!desc.textContent) desc.textContent = preview?.description || '';
+  if (paragraphs.length) {
+    desc.replaceChildren(...paragraphs.map((t) => el('p', null, t)));
+    foldText(desc, extra);
+    return;
+  }
+  // Only the summary is left (it can still be long, e.g. from daily.dev): fold it too, and say so.
+  foldText(desc, extra);
+
+  let allowed = true;
+  try { allowed = await thumbs.isEnabled(); } catch { /* no permission API */ }
+  if (detailStory !== story) return;
+  if (allowed) {
+    if (!desc.textContent) desc.textContent = 'No description available for this article.';
+    else extra.append(el('p', 'hint', 'This page can’t be read here, so only the summary is shown. Use Read full article.'));
+    return;
+  }
+  const b = el('button', 'more', 'Show more of the article');
+  b.type = 'button';
+  b.addEventListener('click', async () => {
+    let ok = false;
+    try { ok = await thumbs.enable(); } catch { /* dismissed */ }
+    if (!ok) return;
+    thumbsOn = true;
+    reflectThumbs();
+    render({ keepScroll: true });
+    openDetail(story);
+  });
+  extra.append(el('p', 'hint', 'To show more, the browser must let TechPulse read article pages.'), b);
+}
+
 /* ---------- events ---------- */
 
 $tabs.addEventListener('click', (e) => {
   const btn = e.target.closest('.tab');
-  if (!btn || (btn.dataset.tab === state.tab && !state.term)) return;
+  if (!btn) return;
+  const mixed = state.sources.length > 1;
+  if (!mixed && btn.dataset.tab === state.tab && !state.term) return;
   for (const t of $tabs.querySelectorAll('.tab')) {
     const on = t === btn;
     t.classList.toggle('active', on);
     t.setAttribute('aria-selected', String(on));
+  }
+  if (mixed) { // topic tabs only filter what is already loaded
+    state.topic = btn.dataset.tab;
+    if (state.status === 'ready') render();
+    return;
   }
   $search.value = '';
   state.query = '';
@@ -450,12 +748,15 @@ $search.addEventListener('input', () => {
     clearTimeout(searchTimer);
     searchTimer = setTimeout(commitSearch, 350);
   } else if (state.status === 'ready') {
-    render(); // Bluesky has no public search: filter loaded posts only
+    render(); // no server search for this tab: filter loaded stories only
   }
 });
 $search.addEventListener('keydown', (e) => { if (e.key === 'Enter') commitSearch(); });
 
-$refresh.addEventListener('click', () => (state.term ? runSearch(state.term) : load(state.tab, { force: true })));
+$refresh.addEventListener('click', () => {
+  if (!$detail.hidden) setView('list');
+  if (state.term) runSearch(state.term); else load(state.tab, { force: true });
+});
 
 
 /* ---------- optional thumbnails ---------- */
@@ -515,8 +816,11 @@ $thumbs.addEventListener('click', async () => {
 
 function buildTabs() {
   const frag = document.createDocumentFragment();
-  Object.entries(TABS).forEach(([key, cfg], i) => {
-    const b = el('button', 'tab' + (i === 0 ? ' active' : ''), cfg.label);
+  const entries = state.sources.length > 1
+    ? Object.entries(TOPICS)
+    : Object.entries(TABS).map(([key, cfg]) => [key, cfg.label]);
+  entries.forEach(([key, label], i) => {
+    const b = el('button', 'tab' + (i === 0 ? ' active' : ''), label);
     b.type = 'button';
     b.setAttribute('role', 'tab');
     b.setAttribute('aria-selected', String(i === 0));
@@ -527,35 +831,43 @@ function buildTabs() {
   $tabs.scrollLeft = 0;
 }
 
-function applySource(source) {
-  state.source = source;
-  TABS = SOURCES[source] || HN_TABS;
-  $thumbs.hidden = source !== 'hn' || !thumbs.hasPermissionApi();
-  $footer.textContent = {
-    dd: 'Powered by daily.dev API · Your token stays local',
-    bsky: 'Powered by Bluesky public feeds · No account needed',
-  }[source] || 'Powered by Hacker News API · Privacy First';
+const FOOTERS = {
+  hn: 'Powered by Hacker News API · Privacy First',
+  dd: 'Powered by daily.dev API · Your token stays local',
+  bsky: 'Powered by Bluesky public feeds · No account needed',
+  rss: 'Powered by The Rundown AI RSS feed',
+  tc: 'Powered by the TechCrunch RSS feed',
+  ac: 'Powered by the Autocar India news sitemap',
+  dev: 'Powered by the DEV Community API · No account needed',
+  xda: 'Powered by the XDA Developers RSS feed',
+};
+
+function applySources(sources) {
+  state.sources = sources;
+  TABS = tabsFor(sources);
+  $thumbs.hidden = !sources.includes('hn') || !thumbs.hasPermissionApi();
+  $footer.textContent = sources.length === 1 ? FOOTERS[sources[0]] : `Showing ${sources.map((k) => NAMES[k]).join(', ')}`;
+  state.topic = '';
   buildTabs();
+  resetFilters(sources);
   resetCaches();
   state.query = '';
   state.term = '';
   $search.value = '';
   document.body.classList.remove('searching');
-  $search.placeholder = source === 'bsky' ? 'Filter loaded posts�' : 'Search all stories�';
   return load(Object.keys(TABS)[0]);
 }
 
 const $msg = document.getElementById('settings-msg');
 const $token = document.getElementById('token');
+const boxes = [...document.querySelectorAll('input[name="source"]')];
+const tick = (sources) => boxes.forEach((b) => { b.checked = sources.includes(b.value); });
 
 function showSettings(show) {
-  $panel.hidden = !show;
-  $list.hidden = show;
-  $tabs.hidden = show;
-  $settings.setAttribute('aria-expanded', String(show));
+  setView(show ? 'settings' : 'list');
   if (show) {
     $token.value = state.token;
-    document.querySelector(`input[name="source"][value="${state.source}"]`).checked = true;
+    tick(state.sources);
     $msg.textContent = '';
   }
 }
@@ -563,33 +875,36 @@ function showSettings(show) {
 $settings.addEventListener('click', () => showSettings($panel.hidden));
 
 document.getElementById('save').addEventListener('click', async () => {
-  const picked = document.querySelector('input[name="source"]:checked')?.value;
-  const source = SOURCES[picked] ? picked : 'hn';
+  const sources = boxes.filter((b) => b.checked && SOURCES[b.value]).map((b) => b.value);
   const token = $token.value.trim();
-  if (source === 'dd') {
-    if (!token) { $msg.textContent = 'Paste your daily.dev token to use this source.'; return; }
+  if (!sources.length) { $msg.textContent = 'Tick at least one news source.'; return; }
+  if (sources.includes('dd')) {
+    if (!token) { $msg.textContent = 'Paste your daily.dev token, or untick daily.dev.'; return; }
     let ok = false;
     try { ok = await dd.requestAccess(); } catch { /* denied */ }
     if (!ok) { $msg.textContent = 'Access to api.daily.dev was not granted.'; return; }
   }
-  await dd.saveSettings({ source, token });
+  await dd.saveSettings({ sources, token });
   state.token = token;
   showSettings(false);
-  applySource(source);
+  applySources(sources);
 });
 
 document.getElementById('clear-token').addEventListener('click', async () => {
   $token.value = '';
   state.token = '';
-  await dd.saveSettings({ source: 'hn', token: '' });
-  $msg.textContent = 'Token removed. Using Hacker News.';
-  document.querySelector('input[name="source"][value="hn"]').checked = true;
-  if (state.source !== 'hn') applySource('hn');
+  const rest = state.sources.filter((k) => k !== 'dd');
+  const sources = rest.length ? rest : ['hn'];
+  await dd.saveSettings({ sources, token: '' });
+  $msg.textContent = 'Token removed.';
+  tick(sources);
+  if (state.sources.includes('dd')) applySources(sources);
 });
 
 (async () => {
-  let saved = { source: 'hn', token: '' };
+  let saved = { sources: ['hn'], token: '' };
   try { saved = await dd.getSettings(); } catch { /* storage unavailable */ }
   state.token = saved.token;
-  applySource(saved.source === 'bsky' || (saved.source === 'dd' && saved.token) ? saved.source : 'hn');
+  const sources = saved.sources.filter((k) => SOURCES[k] && (k !== 'dd' || saved.token));
+  applySources(sources.length ? sources : ['hn']);
 })();

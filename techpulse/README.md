@@ -13,10 +13,10 @@ Plain HTML, CSS and vanilla JavaScript (ES modules), Manifest V3. No build step,
 Pin the TechPulse icon from the toolbar's extensions menu, then click it.
 
 ## Features
-- Tabs: Top, Latest, AI, Coding, GitHub, Show HN, Ask HN
+- Tabs: Top, Latest, AI, Coding, Cyber, GitHub, Show HN, Ask HN
 - Instant local search over already-loaded stories (no extra requests)
 - Refresh button, loading skeletons, error state with Retry
-- Click a card to open the article (or the HN discussion if there is no URL); the comment count links to the discussion
+- Click a card to see its image and description inside the popup, with **Read full article** and **Discussion** links (Ctrl/Cmd-click opens the article directly). Stories with comments show a comment icon; it opens the conversation inside the popup (Hacker News, daily.dev and Bluesky; up to 80 comments, daily.dev first page only). Long text starts folded with a **Read more** button. The article text (up to about 8000 characters) and any missing image are read from the article page: this works for TechCrunch, and for other sites after you allow previews
 
 AI, Coding and GitHub are client-side keyword filters (word-boundary matching on titles, plus GitHub/GitLab domains) applied to the top ~100 stories. They are not official Hacker News categories.
 
@@ -24,16 +24,21 @@ AI, Coding and GitHub are client-side keyword filters (word-boundary matching on
 Ask HN / Show HN posts with text show a 2-line description from the post itself (no extra permission).
 
 ## Article previews (optional, off by default)
-The image button in the header turns on article previews: a 2-line description (`og:description`) and thumbnail. Hacker News has no images, so TechPulse reads each article page's `og:image` tag directly from the article's site. This needs access to all websites, so it is an *optional* permission the browser asks for only when you click the button; clicking again revokes it. Requests send no cookies or referrer, only the first ~200 KB of each page is read, and nothing is stored or sent anywhere except the article's own site.
+The image button in the header turns on article previews: a 2-line description (`og:description`) and thumbnail. Hacker News has no images, so TechPulse reads each article page's `og:image` tag directly from the article's site. This needs access to all websites, so it is an *optional* permission the browser asks for only when you click the button; clicking again revokes it. Requests send no cookies or referrer, only the first ~512 KB of each page is read, and nothing is stored or sent anywhere except the article's own site.
+
+## Choosing news sources
+In the gear menu, tick any of **Hacker News** (default), **daily.dev**, **Bluesky**, **Rundown AI**, **TechCrunch**, **Autocar India**, **DEV Community** and **XDA Developers**, then Save. Only ticked sources are fetched. With one ticked you get that source's own tabs. With several ticked there are tabs (All, Popular, Discussed, AI, Software, Coding, Trending, Programming, Cyber, Automobile) over one list. Popular ranks by points, Discussed by comments and Trending by points against age (RSS stories have neither, so they are not in those three); the rest match keywords. The list behind them: shows stories from each (HN Top, daily.dev Popular, Bluesky Tech News, Rundown AI, TechCrunch, Autocar India, DEV Community Top, XDA Developers), newest first, with a time filter (6 hours, 24 hours, 7 days). Search and filters apply to the loaded stories.
+
+Rundown AI is The Rundown AI's RSS feed (`https://rss.beehiiv.com/feeds/2R3C6Bt5wj.xml`) and needs host access to `rss.beehiiv.com`. TechCrunch is read from `https://techcrunch.com/feed/` (host access to `techcrunch.com`). Autocar India has no RSS feed, so its news sitemap (`https://www.autocarindia.com/news-sitemap.xml`) is read (host access to `www.autocarindia.com`). DEV Community uses the public `https://dev.to/api/` (tabs: Top, Latest, AI, Programming; comments included; host access to `dev.to` so article text can be read). XDA Developers is read from `https://www.xda-developers.com/feed/` (host access to `www.xda-developers.com`).
 
 ## Optional daily.dev source
-Open the gear icon to switch the news source to daily.dev. Every daily.dev API endpoint needs a personal access token from your own daily.dev account (https://app.daily.dev/settings/api), so this is opt-in: Hacker News stays the default and needs no account. When you save a token, the browser asks for access to `api.daily.dev`; the token is stored in `chrome.storage.local` and sent only to api.daily.dev. "Remove token" deletes it and returns to Hacker News. daily.dev tabs: Popular, Discussed, and the AI / Web Dev / Open Source / DevOps tags, with Load more via cursor pagination. Cards include daily.dev's summary and image. The tag slugs were checked against the live API.
+Open the gear icon and tick daily.dev. Every daily.dev API endpoint needs a personal access token from your own daily.dev account (https://app.daily.dev/settings/api), so this is opt-in: Hacker News stays the default and needs no account. When you save a token, the browser asks for access to `api.daily.dev`; the token is stored in `chrome.storage.local` and sent only to api.daily.dev. "Remove token" deletes it and returns to Hacker News. daily.dev tabs: Popular, Discussed, and the AI / Open Source / DevOps tags, with Load more via cursor pagination. Cards include daily.dev's summary and image. The tag slugs were checked against the live API.
 
 ## Optional Bluesky source
-In the gear menu choose **Bluesky** for tech news shared on Bluesky. It uses public curated feeds (Tech News, Flipboard Tech, Open Source, Security, AI & Tech) via `public.api.bsky.app`; no account, token or extra permission is needed. Only posts that share a link are shown, using the link's title, description and image; likes become the score and the comments link opens the Bluesky post. The feeds are run by third parties and may change or disappear; they are listed in `BSKY_TABS` in `popup.js`. Bluesky's search endpoint requires login, so search stays local.
+In the gear menu tick **Bluesky** for tech news shared on Bluesky. It uses public curated feeds (Tech News, Flipboard Tech, Open Source, Security, AI & Tech) via `public.api.bsky.app`; no account, token or extra permission is needed. Only posts that share a link are shown, using the link's title, description and image; likes become the score and the comments link opens the Bluesky post. The feeds are run by third parties and may change or disappear; they are listed in `BSKY_TABS` in `popup.js`. Bluesky's search endpoint requires login, so search stays local.
 
 ## Privacy
-- Permissions: `storage` (only to remember the optional daily.dev choice/token) and required host access to `https://hacker-news.firebaseio.com/*` only (all-sites access is optional, see above)
+- Permissions: `storage` (only to remember the optional daily.dev choice/token) and required host access to `https://hacker-news.firebaseio.com/*`, `https://hn.algolia.com/*` `https://rss.beehiiv.com/*` `https://techcrunch.com/*` `https://www.autocarindia.com/*` `https://dev.to/*` and `https://www.xda-developers.com/*` (all-sites access is optional, see above)
 - No analytics, tracking, cookies, accounts, storage, history/tab access or remote scripts
 - Requests are made only when the popup opens or you press Refresh; requests send no credentials
 - CSP restricts scripts to the extension and network connections to the HN API

@@ -10,10 +10,11 @@ export const hasAccess = () => chrome.permissions.contains({ origins: [ORIGIN] }
 
 // Settings (local only)
 export async function getSettings() {
-  const s = await chrome.storage.local.get({ source: 'hn', ddToken: '' });
-  return { source: ['dd', 'bsky'].includes(s.source) ? s.source : 'hn', token: String(s.ddToken || '') };
+  const s = await chrome.storage.local.get({ sources: null, source: 'hn', ddToken: '' });
+  // `source` is the single choice saved by earlier versions
+  return { sources: Array.isArray(s.sources) ? s.sources : [s.source], token: String(s.ddToken || '') };
 }
-export const saveSettings = ({ source, token }) => chrome.storage.local.set({ source, ddToken: token });
+export const saveSettings = ({ sources, token }) => chrome.storage.local.set({ sources, ddToken: token });
 
 function toStory(p) {
   if (!p || typeof p.title !== 'string' || !p.title.trim()) return null;
@@ -42,11 +43,34 @@ function toStory(p) {
     score: Number.isFinite(p.numUpvotes) ? p.numUpvotes : 0,
     comments: Number.isFinite(p.numComments) ? p.numComments : 0,
     time: Number.isFinite(t) ? Math.floor(t / 1000) : 0,
-    summary: typeof p.summary === 'string' ? p.summary.replace(/\s+/g, ' ').trim().slice(0, 300) : '',
+    summary: typeof p.summary === 'string' ? p.summary.replace(/\s+/g, ' ').trim().slice(0, 2000) : '',
     image,
     discussUrl: discuss || url,
+    ddId: String(p.id), // for loading comments
     label: Array.isArray(p.tags) && p.tags[0] ? String(p.tags[0]) : 'Tech',
   };
+}
+
+/** Full text of a post written on daily.dev itself (link posts have none). Returns plain paragraphs. */
+export async function loadContent(id, token) {
+  try {
+    const res = await fetch(`${BASE}posts/${encodeURIComponent(id)}`, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      credentials: 'omit',
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+    });
+    if (!res.ok) return [];
+    const text = String((await res.json()).data?.content || '');
+    return text
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '') // images
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1') // links -> their text
+      .replace(/^#{1,6}\s+|\*\*|__|`/gm, '')
+      .split(/\n\s*\n/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+  } catch {
+    return [];
+  }
 }
 
 /** Fetch one cursor page. `path` like 'feeds/popular' or 'feeds/tag/ai'. */

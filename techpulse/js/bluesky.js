@@ -34,6 +34,7 @@ function toStory(item) {
     image: ext.thumb ? httpsUrl(ext.thumb) : null,
     discussUrl: handle && rkey ? `https://bsky.app/profile/${encodeURIComponent(handle)}/post/${encodeURIComponent(rkey)}` : url,
     label: 'Bluesky',
+    atUri: String(post.uri || ''), // for loading replies
   };
 }
 
