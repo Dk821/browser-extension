@@ -4,6 +4,7 @@ import * as bsky from './js/bluesky.js';
 import * as devto from './js/devto.js';
 import * as dd from './js/dailydev.js';
 import * as rss from './js/rss.js';
+import * as lobsters from './js/lobsters.js';
 import * as conversations from './js/comments.js';
 import * as thumbs from './js/thumbs.js';
 import { relativeTime, formatCount, formatDate, discussionUrl } from './js/utils.js';
@@ -21,6 +22,15 @@ const XDA = { rss: 'https://www.xda-developers.com/feed/', label: 'XDA Developer
 const REGISTER = { rss: 'https://www.theregister.com/headlines.rss', label: 'The Register' };
 const ENGADGET = { rss: 'https://www.engadget.com/rss.xml', label: 'Engadget' };
 const HUGGINGFACE = { rss: 'https://huggingface.co/blog/feed.xml', label: 'Hugging Face' };
+const MOTOR1 = { rss: 'https://www.motor1.com/rss/news/all/', label: 'Motor1' };
+const AUTOEVOLUTION = { rss: 'https://www.autoevolution.com/rss/backend.xml', label: 'autoevolution' };
+const BLEEPING = { rss: 'https://www.bleepingcomputer.com/feed/', label: 'BleepingComputer' };
+const VERGE = { rss: 'https://www.theverge.com/rss/index.xml', label: 'The Verge' };
+const LOBSTERS = { load: lobsters.load, label: 'Lobsters' };
+const ARS = { rss: 'https://feeds.arstechnica.com/arstechnica/index', label: 'Ars Technica' };
+const GH_BLOG = { rss: 'https://github.blog/feed/', label: 'GitHub Blog' };
+const CLOUDFLARE = { rss: 'https://blog.cloudflare.com/rss/', label: 'Cloudflare Blog' };
+const ELECTREK = { rss: 'https://electrek.co/feed/', label: 'Electrek', max: 40 }; // the feed holds 150
 
 // tab -> how to obtain its stories
 const HN_TABS = {
@@ -56,10 +66,10 @@ const BSKY_TABS = {
   security: { feedUri: 'at://did:plc:pcievrygrnjjg5ni7mjfgctb/app.bsky.feed.generator/hacker', label: 'Security' },
   ai: { feedUri: 'at://did:plc:rwvx7nvhwavvyi75m43lup6z/app.bsky.feed.generator/criticalai', label: 'AI & Tech' },
 };
-const SOURCES = { hn: HN_TABS, dd: DD_TABS, bsky: BSKY_TABS, rss: { rundown: RUNDOWN }, tc: { techcrunch: TECHCRUNCH }, ac: { autocar: AUTOCAR }, dev: DEV_TABS, xda: { xda: XDA }, reg: { register: REGISTER }, eg: { engadget: ENGADGET }, hf: { huggingface: HUGGINGFACE } };
-const NAMES = { hn: 'Hacker News', dd: 'daily.dev', bsky: 'Bluesky', rss: 'Rundown AI', tc: 'TechCrunch', ac: 'Autocar India', dev: 'DEV Community', xda: 'XDA Developers', reg: 'The Register', eg: 'Engadget', hf: 'Hugging Face' };
+const SOURCES = { hn: HN_TABS, dd: DD_TABS, bsky: BSKY_TABS, rss: { rundown: RUNDOWN }, tc: { techcrunch: TECHCRUNCH }, ac: { autocar: AUTOCAR }, dev: DEV_TABS, xda: { xda: XDA }, reg: { register: REGISTER }, eg: { engadget: ENGADGET }, hf: { huggingface: HUGGINGFACE }, m1: { motor1: MOTOR1 }, ae: { autoevolution: AUTOEVOLUTION }, bc: { bleeping: BLEEPING }, vg: { verge: VERGE }, lob: { lobsters: LOBSTERS }, ars: { ars: ARS }, ghb: { ghblog: GH_BLOG }, cf: { cloudflare: CLOUDFLARE }, el: { electrek: ELECTREK } };
+const NAMES = { hn: 'Hacker News', dd: 'daily.dev', bsky: 'Bluesky', rss: 'Rundown AI', tc: 'TechCrunch', ac: 'Autocar India', dev: 'DEV Community', xda: 'XDA Developers', reg: 'The Register', eg: 'Engadget', hf: 'Hugging Face', m1: 'Motor1', ae: 'autoevolution', bc: 'BleepingComputer', vg: 'The Verge', lob: 'Lobsters', ars: 'Ars Technica', ghb: 'GitHub Blog', cf: 'Cloudflare Blog', el: 'Electrek' };
 // What each source contributes when several are ticked
-const MAIN = { hn: HN_TABS.top, dd: DD_TABS.popular, bsky: BSKY_TABS.tech, rss: RUNDOWN, tc: TECHCRUNCH, ac: AUTOCAR, dev: DEV_TABS.top, xda: XDA, reg: REGISTER, eg: ENGADGET, hf: HUGGINGFACE };
+const MAIN = { hn: HN_TABS.top, dd: DD_TABS.popular, bsky: BSKY_TABS.tech, rss: RUNDOWN, tc: TECHCRUNCH, ac: AUTOCAR, dev: DEV_TABS.top, xda: XDA, reg: REGISTER, eg: ENGADGET, hf: HUGGINGFACE, m1: MOTOR1, ae: AUTOEVOLUTION, bc: BLEEPING, vg: VERGE, lob: LOBSTERS, ars: ARS, ghb: GH_BLOG, cf: CLOUDFLARE, el: ELECTREK };
 let TABS = HN_TABS;
 // Tabs over the mixed list; they filter or re-order what is loaded (no extra requests)
 const TOPICS = {
@@ -98,7 +108,6 @@ const $thumbs = document.getElementById('thumbs');
 let thumbsOn = false;
 const $settings = document.getElementById('settings');
 const $panel = document.getElementById('settings-panel');
-const $footer = document.getElementById('footer-text');
 let observer = null;
 
 const state = {
@@ -150,7 +159,8 @@ function syncFromPool(tab) {
 /** One page from a single feed; `prev` is the previous page of the same feed. */
 async function fetchPage(cfg, prev) {
   // The RSS feed comes as a single document, so there is nothing more to load.
-  if (cfg.rss) return { stories: await rss.loadFeed(cfg.rss, cfg.label), exhausted: true };
+  if (cfg.rss) return { stories: await rss.loadFeed(cfg.rss, cfg.label, cfg.max), exhausted: true };
+  if (cfg.load) return { stories: await cfg.load(cfg.label), exhausted: true };
   if (cfg.path || cfg.feedUri || cfg.devto) return pagedLoader(cfg)(prev ? prev.cursor : '');
   const offset = prev ? prev.offset : 0;
   const r = await loadStories(cfg.feed, { scan: PAGE, offset });
@@ -222,7 +232,7 @@ async function fetchMore(tab) {
 /* ---------- search (asks every ticked source, not only loaded stories) ---------- */
 
 // These offer no search, so only the stories currently in their feed can be checked.
-const FEED_ONLY = ['rss', 'ac', 'xda', 'reg', 'eg', 'hf'];
+const FEED_ONLY = ['rss', 'ac', 'xda', 'reg', 'eg', 'hf', 'm1', 'ae', 'bc', 'vg', 'lob', 'ars', 'ghb', 'cf', 'el'];
 
 /** One page of results from one source. */
 async function searchOne(k, term, prev) {
@@ -240,7 +250,7 @@ async function searchOne(k, term, prev) {
     const stories = await rss.loadFeed(`https://techcrunch.com/?s=${q}&feed=rss2&paged=${page + 1}`, NAMES.tc);
     return { stories, page: page + 1, exhausted: stories.length < 20 };
   }
-  const all = await rss.loadFeed(MAIN[k].rss, NAMES[k]);
+  const { stories: all } = await fetchPage(MAIN[k]);
   return { stories: searchStories(all, term), exhausted: true };
 }
 
@@ -531,7 +541,8 @@ function applyFilters(stories) {
 
 // Look at the summary and daily.dev tag too; everything from The Rundown AI and Hugging Face counts as AI.
 function matchesTopic(s) {
-  if (!state.topic || (state.topic === 'ai' && (s.source === 'rss' || s.source === 'hf')) || (state.topic === 'auto' && s.source === 'ac')) return true;
+  if (!state.topic || (state.topic === 'ai' && (s.source === 'rss' || s.source === 'hf')) || (state.topic === 'auto' && ['ac', 'm1', 'ae', 'el'].includes(s.source))
+    || (state.topic === 'security' && s.source === 'bc')) return true;
   // RSS feeds have no points or comments, so they can't be ranked by them
   if (RANKS[state.topic]) return RANKS[state.topic](s) > 0;
   return matchesCategory(state.topic, { title: `${s.title} ${s.summary || ''} ${s.tag || ''}`, host: s.host || '' });
@@ -851,25 +862,10 @@ function buildTabs() {
   $tabs.scrollLeft = 0;
 }
 
-const FOOTERS = {
-  hn: 'Powered by Hacker News API · Privacy First',
-  dd: 'Powered by daily.dev API · Your token stays local',
-  bsky: 'Powered by Bluesky public feeds · No account needed',
-  rss: 'Powered by The Rundown AI RSS feed',
-  tc: 'Powered by the TechCrunch RSS feed',
-  ac: 'Powered by the Autocar India news sitemap',
-  dev: 'Powered by the DEV Community API · No account needed',
-  xda: 'Powered by the XDA Developers RSS feed',
-  reg: 'Powered by The Register RSS feed',
-  eg: 'Powered by the Engadget RSS feed',
-  hf: 'Powered by the Hugging Face blog RSS feed',
-};
-
 function applySources(sources) {
   state.sources = sources;
   TABS = tabsFor(sources);
   $thumbs.hidden = !sources.includes('hn') || !thumbs.hasPermissionApi();
-  $footer.textContent = sources.length === 1 ? FOOTERS[sources[0]] : `Showing ${sources.map((k) => NAMES[k]).join(', ')}`;
   state.topic = '';
   buildTabs();
   resetFilters(sources);

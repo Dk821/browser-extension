@@ -223,8 +223,32 @@ h1 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .2px; }
 .panel { flex: 1; min-height: 0; overflow-y: auto; padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
 .panel[hidden] { display: none; }
 .panel h2 { margin: 0 0 2px; font-size: var(--fs-md); }
-.radio { display: flex; align-items: center; gap: 6px; font-size: var(--fs-md); cursor: pointer; }
-.radio small, .hint { color: var(--text-2); font-size: var(--fs-xs); }
+.hint { color: var(--text-2); font-size: var(--fs-xs); }
+.group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.group legend { margin-bottom: 6px; padding: 0; font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); }
+.source {
+  display: flex; align-items: center; gap: var(--sp-2); min-width: 0; padding: 7px 8px;
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  cursor: pointer; transition: background .15s, border-color .15s;
+}
+.source:hover { background: var(--card-hover); }
+.source:has(input:checked) { border-color: var(--accent); background: rgba(79, 140, 255, .12); }
+.source input { flex: none; width: 14px; height: 14px; margin: 0; accent-color: var(--accent); }
+.source span { min-width: 0; }
+.source strong { display: block; font-size: var(--fs-sm); font-weight: 600; }
+.source small { display: block; color: var(--text-2); font-size: 10px; }
+.token-card { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); }
+.token-card .field { margin-top: 0; }
+.token-card .more-sm { align-self: flex-start; }
+#settings-panel { padding-bottom: 0; }
+/* Stays in reach while the source list scrolls */
+.save-bar {
+  position: sticky; bottom: 0; margin: auto calc(-1 * var(--sp-3)) 0; padding: var(--sp-2) var(--sp-3);
+  background: var(--bg); border-top: 1px solid var(--border);
+}
+.save-bar .hint { margin-bottom: 6px; color: var(--text); }
+.save-bar .hint:empty { display: none; }
+.save-bar .retry { width: 100%; margin: 0; }
 .hint { margin: 0; line-height: 1.5; }
 .hint a { color: var(--accent); }
 .field { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--text-2); }

@@ -28,6 +28,15 @@ TechPulse is a news popup for Chrome and Microsoft Edge. It collects technology,
 | The Register | `reg` | RSS: `theregister.com/headlines.rss` | No | No | No |
 | Engadget | `eg` | RSS: `engadget.com/rss.xml` | No | No | No |
 | Hugging Face | `hf` | RSS: `huggingface.co/blog/feed.xml` | No | No | No |
+| Motor1 | `m1` | RSS: `motor1.com/rss/news/all/` | No | No | No |
+| autoevolution | `ae` | RSS: `autoevolution.com/rss/backend.xml` | No | No | No |
+| BleepingComputer | `bc` | RSS: `bleepingcomputer.com/feed/` | No | No | No |
+| The Verge | `vg` | Atom: `theverge.com/rss/index.xml` | No | No | No |
+| Lobsters | `lob` | JSON: `lobste.rs/hottest.json` | Yes | Count only | No |
+| Ars Technica | `ars` | RSS: `feeds.arstechnica.com/arstechnica/index` | No | No | No |
+| GitHub Blog | `ghb` | RSS: `github.blog/feed/` | No | No | No |
+| Cloudflare Blog | `cf` | RSS: `blog.cloudflare.com/rss/` | No | No | No |
+| Electrek | `el` | RSS: `electrek.co/feed/` | No | No | No |
 
 ## Tabs
 
@@ -39,7 +48,7 @@ TechPulse is a news popup for Chrome and Microsoft Edge. It collects technology,
 | daily.dev | Popular, Discussed, AI, Open Source, DevOps |
 | Bluesky | Tech News, Flipboard, Open Source, Security, AI & Tech |
 | DEV Community | Top, Latest, AI, Programming |
-| Rundown AI, TechCrunch, Autocar India, XDA Developers, The Register, Engadget, Hugging Face | One tab each |
+| Rundown AI, TechCrunch, Autocar India, XDA Developers, The Register, Engadget, Hugging Face, Motor1, autoevolution, Lobsters, BleepingComputer, The Verge, Ars Technica, GitHub Blog, Cloudflare Blog, Electrek | One tab each |
 
 **Two or more sources ticked:** one mixed list, newest first, with a time filter (any time, 6 hours, 24 hours, 7 days).
 
@@ -57,7 +66,7 @@ The mixed list takes one feed from each source: HN Top, daily.dev Popular, Blues
 
 ## Features
 - Settings checklist to choose sources
-- Search across all ticked sources; Rundown AI, Autocar India, XDA, The Register, Engadget and Hugging Face can only be searched within their latest feed
+- Search across all ticked sources; Rundown AI, Autocar India, XDA, The Register, Engadget, Hugging Face, Motor1, autoevolution, Lobsters, BleepingComputer, The Verge, Ars Technica, GitHub Blog, Cloudflare Blog, Electrek can only be searched within their latest feed
 - Article view inside the popup: image, description, opening paragraphs, **Read full article**
 - Conversation view for stories with comments (up to 80 comments)
 - Optional image and description previews in the list
@@ -87,7 +96,7 @@ assets/icons/    16, 48 and 128 px icons
 | Permission | Why |
 |---|---|
 | `storage` | Remember ticked sources and the daily.dev token |
-| Hacker News, Algolia, beehiiv, TechCrunch, Autocar India, dev.to, XDA, The Register, Engadget, Hugging Face | Load news (required) |
+| Hacker News, Algolia, beehiiv, TechCrunch, Autocar India, dev.to, XDA, The Register, Engadget, Hugging Face, Motor1, autoevolution, Lobsters, BleepingComputer, The Verge, Ars Technica, GitHub Blog, Cloudflare Blog, Electrek | Load news (required) |
 | `api.daily.dev` | Asked when daily.dev is saved |
 | All websites | Optional, asked for previews and article text on other sites |
 

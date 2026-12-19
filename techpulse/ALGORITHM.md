@@ -44,7 +44,8 @@ All text is handled as plain text; HTML from a source is never inserted into the
 | daily.dev | Feed or tag, with your token | 20 | Cursor | 10 s |
 | Bluesky | `getFeed`; only posts that share a link | up to 30 | Cursor | 10 s |
 | DEV Community | `articles` | 20 | Page number | 10 s |
-| Rundown AI, TechCrunch, XDA Developers, The Register, Engadget, Hugging Face | One RSS file | whole file | None | 10 s |
+| Rundown AI, TechCrunch, XDA Developers, The Register, Engadget, Hugging Face, Motor1, autoevolution, BleepingComputer, The Verge, Ars Technica, GitHub Blog, Cloudflare Blog, Electrek | One RSS or Atom file | whole file (Electrek: newest 40) | None | 10 s |
+| Lobsters | `hottest.json` | 25 | None | 10 s |
 | Autocar India | News sitemap | newest 40 | None | 10 s |
 
 - Hacker News stories load **8 at a time** in parallel. Deleted, dead and non-story items are skipped.
@@ -105,8 +106,8 @@ Any time, 6 hours, 24 hours or 7 days. A story stays if `time >= now - hours`.
 | AI | Words such as AI, LLM, OpenAI, Claude, machine learning; all Rundown AI and Hugging Face stories |
 | Coding | Programming, developer, API, database, Linux, Docker, language names |
 | Programming | Narrower: languages, compiler, algorithm, syntax, concurrency |
-| Cyber | Security, vulnerability, CVE, malware, breach, hacker, privacy |
-| Automobile | Car, EV, Tesla, Waymo, self-driving, Transportation; all Autocar India stories |
+| Cyber | Security, vulnerability, CVE, malware, breach, hacker, privacy; all BleepingComputer stories |
+| Automobile | Car, EV, Tesla, Waymo, self-driving, Transportation; all Autocar India, Motor1, autoevolution and Electrek stories |
 | Software | Software, app, Windows, macOS, Linux, Android, iOS, browser, extension, firmware, update, release, open source |
 | GitHub (HN only) | GitHub, open source, repo words, or a GitHub, GitLab, Codeberg or sr.ht link |
 
@@ -132,7 +133,7 @@ Search asks every ticked source, not only the stories already loaded. It starts 
 | DEV Community | All articles | Yes |
 | TechCrunch | All articles (`?s=term&feed=rss2`), 20 per page | Yes |
 | Bluesky | All of Bluesky, first 100 posts; only posts with a link | No |
-| Rundown AI, Autocar India, XDA Developers, The Register, Engadget, Hugging Face | Only the latest feed (title, site, summary) | No |
+| Rundown AI, Autocar India, XDA Developers, The Register, Engadget, Hugging Face, Motor1, autoevolution, Lobsters, BleepingComputer, The Verge, Ars Technica, GitHub Blog, Cloudflare Blog, Electrek | Only the latest feed (title, site, summary) | No |
 
 With two or more sources, results are merged, de-duplicated and sorted newest first. The time filter and topic tabs apply to the results.
 

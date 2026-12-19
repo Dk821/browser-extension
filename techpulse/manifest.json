@@ -28,7 +28,18 @@
     "https://www.theregister.com/*",
     "https://api.theregister.com/*",
     "https://www.engadget.com/*",
-    "https://huggingface.co/*"
+    "https://huggingface.co/*",
+    "https://www.motor1.com/*",
+    "https://www.autoevolution.com/*",
+    "https://github.blog/*",
+    "https://blog.github.com/*",
+    "https://lobste.rs/*",
+    "https://www.bleepingcomputer.com/*",
+    "https://www.theverge.com/*",
+    "https://feeds.arstechnica.com/*",
+    "https://arstechnica.com/*",
+    "https://blog.cloudflare.com/*",
+    "https://electrek.co/*"
   ],
   "permissions": [
     "storage"

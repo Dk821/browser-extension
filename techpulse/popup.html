@@ -55,30 +55,55 @@
   <section id="detail" class="panel" hidden></section>
 
   <section id="settings-panel" class="panel" hidden>
-    <h2>News sources</h2>
-    <p class="hint">Tick the news to collect and show. With more than one ticked, their stories are mixed into one list.</p>
-    <label class="radio"><input type="checkbox" name="source" value="hn"> Hacker News <small>(default, no account)</small></label>
-    <label class="radio"><input type="checkbox" name="source" value="dd"> daily.dev <small>(needs your own token)</small></label>
-    <label class="radio"><input type="checkbox" name="source" value="bsky"> Bluesky <small>(public feeds, no account)</small></label>
-    <label class="radio"><input type="checkbox" name="source" value="rss"> Rundown AI <small>(newsletter RSS, no account)</small></label>
-    <label class="radio"><input type="checkbox" name="source" value="tc"> TechCrunch <small>(news RSS, no account)</small></label>
-    <label class="radio"><input type="checkbox" name="source" value="ac"> Autocar India <small>(car and bike news, no account)</small></label>
-    <label class="radio"><input type="checkbox" name="source" value="dev"> DEV Community <small>(developer articles, no account)</small></label>
-    <label class="radio"><input type="checkbox" name="source" value="xda"> XDA Developers <small>(news RSS, no account)</small></label>
-    <label class="radio"><input type="checkbox" name="source" value="reg"> The Register <small>(news RSS, no account)</small></label>
-    <label class="radio"><input type="checkbox" name="source" value="eg"> Engadget <small>(news RSS, no account)</small></label>
-    <label class="radio"><input type="checkbox" name="source" value="hf"> Hugging Face <small>(blog RSS, no account)</small></label>
-    <label class="field" for="token">daily.dev personal access token</label>
-    <input id="token" type="password" placeholder="Paste token" autocomplete="off" spellcheck="false">
-    <p class="hint">Create one at <a href="https://app.daily.dev/settings/api" target="_blank" rel="noopener noreferrer">daily.dev settings → API</a>. The token is stored only in this browser and sent only to api.daily.dev. Saving asks the browser for access to api.daily.dev.</p>
-    <p id="settings-msg" class="hint" role="status"></p>
-    <div class="row">
-      <button id="save" class="retry" type="button">Save</button>
+    <div>
+      <h2>News sources</h2>
+      <p class="hint">Choose what to collect. Two or more are mixed into one list.</p>
+    </div>
+    <fieldset class="group">
+      <legend>Tech news</legend>
+      <label class="source"><input type="checkbox" name="source" value="tc"><span><strong>TechCrunch</strong><small>News</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="eg"><span><strong>Engadget</strong><small>Gadgets</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="reg"><span><strong>The Register</strong><small>Enterprise IT</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="xda"><span><strong>XDA Developers</strong><small>Devices and software</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="vg"><span><strong>The Verge</strong><small>Tech and culture</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="ars"><span><strong>Ars Technica</strong><small>In-depth news</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="bc"><span><strong>BleepingComputer</strong><small>Security</small></span></label>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Developer and community</legend>
+      <label class="source"><input type="checkbox" name="source" value="hn"><span><strong>Hacker News</strong><small>Default</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="dd"><span><strong>daily.dev</strong><small>Needs a token</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="dev"><span><strong>DEV Community</strong><small>Articles</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="bsky"><span><strong>Bluesky</strong><small>Public feeds</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="lob"><span><strong>Lobsters</strong><small>Programming</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="ghb"><span><strong>GitHub Blog</strong><small>Blog</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="cf"><span><strong>Cloudflare Blog</strong><small>Blog</small></span></label>
+    </fieldset>
+    <fieldset class="group">
+      <legend>AI</legend>
+      <label class="source"><input type="checkbox" name="source" value="rss"><span><strong>Rundown AI</strong><small>Newsletter</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="hf"><span><strong>Hugging Face</strong><small>Blog</small></span></label>
+    </fieldset>
+    <fieldset class="group">
+      <legend>Automobile</legend>
+      <label class="source"><input type="checkbox" name="source" value="ac"><span><strong>Autocar India</strong><small>Cars and bikes</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="m1"><span><strong>Motor1</strong><small>Car news</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="ae"><span><strong>autoevolution</strong><small>Auto news</small></span></label>
+      <label class="source"><input type="checkbox" name="source" value="el"><span><strong>Electrek</strong><small>EVs and energy</small></span></label>
+    </fieldset>
+    <div class="token-card">
+      <label class="field" for="token">daily.dev personal access token</label>
+      <input id="token" type="password" placeholder="Paste token" autocomplete="off" spellcheck="false">
+      <p class="hint">Create one at <a href="https://app.daily.dev/settings/api" target="_blank" rel="noopener noreferrer">daily.dev settings → API</a>. The token is stored only in this browser and sent only to api.daily.dev. Saving asks the browser for access to api.daily.dev.</p>
       <button id="clear-token" class="more-sm" type="button">Remove token</button>
+    </div>
+    <div class="save-bar">
+      <p id="settings-msg" class="hint" role="status"></p>
+      <button id="save" class="retry" type="button">Save</button>
     </div>
   </section>
 
-  <footer class="footer"><span id="footer-text">Powered by Hacker News API · Privacy First</span></footer>
+  <footer class="footer">@ TechPulse News Hub</footer>
 
   <script type="module" src="popup.js"></script>
 </body>
