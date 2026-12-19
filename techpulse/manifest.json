@@ -24,7 +24,9 @@
     "https://techcrunch.com/*",
     "https://www.autocarindia.com/*",
     "https://dev.to/*",
-    "https://www.xda-developers.com/*"
+    "https://www.xda-developers.com/*",
+    "https://www.theregister.com/*",
+    "https://api.theregister.com/*"
   ],
   "permissions": [
     "storage"

@@ -114,12 +114,12 @@ export function labelFor(story) {
   return 'Tech';
 }
 
-/** Case-insensitive search over title and domain; every whitespace-separated word must match. */
+/** Case-insensitive search over title, domain and summary; every whitespace-separated word must match. */
 export function searchStories(stories, query) {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!words.length) return stories;
   return stories.filter((s) => {
-    const hay = `${s.title} ${s.host}`.toLowerCase();
+    const hay = `${s.title} ${s.host} ${s.summary || ''}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }

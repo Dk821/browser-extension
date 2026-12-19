@@ -18,6 +18,7 @@ const RUNDOWN = { rss: 'https://rss.beehiiv.com/feeds/2R3C6Bt5wj.xml', label: 'R
 const TECHCRUNCH = { rss: 'https://techcrunch.com/feed/', label: 'TechCrunch' };
 const AUTOCAR = { rss: 'https://www.autocarindia.com/news-sitemap.xml', label: 'Autocar India' };
 const XDA = { rss: 'https://www.xda-developers.com/feed/', label: 'XDA Developers' };
+const REGISTER = { rss: 'https://www.theregister.com/headlines.rss', label: 'The Register' };
 
 // tab -> how to obtain its stories
 const HN_TABS = {
@@ -53,10 +54,10 @@ const BSKY_TABS = {
   security: { feedUri: 'at://did:plc:pcievrygrnjjg5ni7mjfgctb/app.bsky.feed.generator/hacker', label: 'Security' },
   ai: { feedUri: 'at://did:plc:rwvx7nvhwavvyi75m43lup6z/app.bsky.feed.generator/criticalai', label: 'AI & Tech' },
 };
-const SOURCES = { hn: HN_TABS, dd: DD_TABS, bsky: BSKY_TABS, rss: { rundown: RUNDOWN }, tc: { techcrunch: TECHCRUNCH }, ac: { autocar: AUTOCAR }, dev: DEV_TABS, xda: { xda: XDA } };
-const NAMES = { hn: 'Hacker News', dd: 'daily.dev', bsky: 'Bluesky', rss: 'Rundown AI', tc: 'TechCrunch', ac: 'Autocar India', dev: 'DEV Community', xda: 'XDA Developers' };
+const SOURCES = { hn: HN_TABS, dd: DD_TABS, bsky: BSKY_TABS, rss: { rundown: RUNDOWN }, tc: { techcrunch: TECHCRUNCH }, ac: { autocar: AUTOCAR }, dev: DEV_TABS, xda: { xda: XDA }, reg: { register: REGISTER } };
+const NAMES = { hn: 'Hacker News', dd: 'daily.dev', bsky: 'Bluesky', rss: 'Rundown AI', tc: 'TechCrunch', ac: 'Autocar India', dev: 'DEV Community', xda: 'XDA Developers', reg: 'The Register' };
 // What each source contributes when several are ticked
-const MAIN = { hn: HN_TABS.top, dd: DD_TABS.popular, bsky: BSKY_TABS.tech, rss: RUNDOWN, tc: TECHCRUNCH, ac: AUTOCAR, dev: DEV_TABS.top, xda: XDA };
+const MAIN = { hn: HN_TABS.top, dd: DD_TABS.popular, bsky: BSKY_TABS.tech, rss: RUNDOWN, tc: TECHCRUNCH, ac: AUTOCAR, dev: DEV_TABS.top, xda: XDA, reg: REGISTER };
 let TABS = HN_TABS;
 // Tabs over the mixed list; they filter or re-order what is loaded (no extra requests)
 const TOPICS = {
@@ -101,7 +102,6 @@ const state = {
   token: '',
   errorMsg: '',
   tab: 'top',
-  query: '',
   stories: [], // already-fetched stories for the active tab
   status: 'loading', // loading | ready | error
   exhausted: false,
@@ -152,12 +152,13 @@ async function fetchPage(cfg, prev) {
 }
 
 const storyKey = (s) => s.url || s.id;
+const fetchMain = (k, prev) => fetchPage(MAIN[k], prev);
 
 /** Next page of every ticked source, newest first. A failing source doesn't hide the others. */
-async function fetchMix(tab, prev) {
+async function fetchMix(keys, fetchOne, prev) {
   const parts = { ...(prev && prev.parts) };
-  const due = TABS[tab].mix.filter((k) => !parts[k]?.exhausted);
-  const results = await Promise.allSettled(due.map((k) => fetchPage(MAIN[k], parts[k])));
+  const due = keys.filter((k) => !parts[k]?.exhausted);
+  const results = await Promise.allSettled(due.map((k) => fetchOne(k, parts[k])));
   if (due.length && results.every((r) => r.status === 'rejected')) throw results[0].reason;
 
   const stories = prev ? [...prev.stories] : [];
@@ -174,7 +175,7 @@ async function fetchMix(tab, prev) {
     }
   });
   stories.sort((a, b) => (b.time || 0) - (a.time || 0));
-  return { stories, parts, failed, exhausted: TABS[tab].mix.every((k) => parts[k]?.exhausted) };
+  return { stories, parts, failed, exhausted: keys.every((k) => parts[k]?.exhausted) };
 }
 
 async function fetchFirst(tab) {
@@ -183,7 +184,7 @@ async function fetchFirst(tab) {
     if (!pool.all.length) await extendPool();
     return syncFromPool(tab);
   }
-  const d = cfg.mix ? await fetchMix(tab) : await fetchPage(cfg);
+  const d = cfg.mix ? await fetchMix(cfg.mix, fetchMain) : await fetchPage(cfg);
   tabData.set(tab, d);
   return d;
 }
@@ -202,7 +203,7 @@ async function fetchMore(tab) {
   const prev = tabData.get(tab);
   let d;
   if (cfg.mix) {
-    d = await fetchMix(tab, prev);
+    d = await fetchMix(cfg.mix, fetchMain, prev);
   } else {
     const r = await fetchPage(cfg, prev);
     const ids = new Set(prev.stories.map((s) => s.id));
@@ -212,23 +213,38 @@ async function fetchMore(tab) {
   return d;
 }
 
-/* ---------- server-side search (all data, not only loaded stories) ---------- */
+/* ---------- search (asks every ticked source, not only loaded stories) ---------- */
 
-// Which server can search the current tab (null = filter the loaded stories instead).
-function remoteSource() {
-  if (state.sources.length > 1) return null;
-  return ['hn', 'dd'].includes(state.sources[0]) ? state.sources[0] : null;
-}
-const canSearchRemote = () => Boolean(remoteSource());
+// These offer no search, so only the stories currently in their feed can be checked.
+const FEED_ONLY = ['rss', 'ac', 'xda', 'reg'];
 
-async function searchPage(term, d) {
-  if (remoteSource() === 'hn') {
-    const page = d ? d.page : 0;
+/** One page of results from one source. */
+async function searchOne(k, term, prev) {
+  const page = prev ? prev.page : 0;
+  const cursor = prev ? prev.cursor : '';
+  const q = encodeURIComponent(term);
+  if (k === 'hn') {
     const r = await searchHN(term, page);
     return { stories: r.stories, page: page + 1, exhausted: r.exhausted };
   }
-  const r = await dd.loadPage('search/posts', { token: state.token, cursor: d ? d.cursor : '', q: term });
-  return { stories: r.stories, cursor: r.cursor, exhausted: r.exhausted };
+  if (k === 'dd') return dd.loadPage('search/posts', { token: state.token, cursor, q: term });
+  if (k === 'dev') return devto.loadPage(`articles/search?q=${q}`, { cursor });
+  if (k === 'bsky') return { stories: await bsky.search(term), exhausted: true };
+  if (k === 'tc') {
+    const stories = await rss.loadFeed(`https://techcrunch.com/?s=${q}&feed=rss2&paged=${page + 1}`, NAMES.tc);
+    return { stories, page: page + 1, exhausted: stories.length < 20 };
+  }
+  const all = await rss.loadFeed(MAIN[k].rss, NAMES[k]);
+  return { stories: searchStories(all, term), exhausted: true };
+}
+
+/** All results so far; pass the previous result to get more. */
+async function searchPage(term, prev) {
+  const fetchOne = (k, part) => searchOne(k, term, part);
+  if (state.sources.length > 1) return fetchMix(state.sources, fetchOne, prev);
+  const r = await fetchOne(state.sources[0], prev);
+  const seen = new Set((prev ? prev.stories : []).map(storyKey));
+  return { ...r, stories: (prev ? prev.stories : []).concat(r.stories.filter((x) => !seen.has(storyKey(x)))) };
 }
 
 async function runSearch(term) {
@@ -266,7 +282,6 @@ async function load(tab, { force = false } = {}) {
   state.loadingMore = false;
   state.errorMsg = '';
   state.failed = [];
-  $search.placeholder = canSearchRemote() ? 'Search all stories…' : 'Filter loaded stories…';
 
   if (tabData.has(tab)) {
     const d = TABS[tab].filter ? syncFromPool(tab) : tabData.get(tab);
@@ -308,10 +323,10 @@ async function loadMore() {
       const term = state.term;
       const r = await searchPage(term, state.sdata);
       if (id !== state.requestId) return;
-      const ids = new Set(state.sdata.stories.map((s) => s.id));
-      state.sdata = { ...r, stories: state.sdata.stories.concat(r.stories.filter((s) => !ids.has(s.id))) };
-      state.stories = state.sdata.stories;
+      state.sdata = r;
+      state.stories = r.stories;
       state.exhausted = r.exhausted;
+      state.failed = r.failed || [];
       state.loadingMore = false;
       render({ keepScroll: true });
       return;
@@ -476,7 +491,11 @@ function render({ keepScroll = false } = {}) {
     frag.append(stateBox('error', 'Couldn’t load stories', state.errorMsg || 'Check your connection and try again.', true));
   } else {
     if (state.failed.length) frag.append(el('p', 'hint', `Couldn’t load ${state.failed.join(', ')}. Press refresh to try again.`));
-    let visible = state.term ? state.stories : searchStories(state.stories, state.query);
+    const limited = state.sources.filter((k) => FEED_ONLY.includes(k));
+    if (state.term && limited.length) {
+      frag.append(el('p', 'hint', `${limited.map((k) => NAMES[k]).join(', ')}: no search available, so only the latest stories are checked.`));
+    }
+    let visible = state.stories;
     if (state.sources.length > 1) visible = applyFilters(visible);
     if (!state.stories.length) {
       frag.append(stateBox('empty', state.term ? `No results for “${state.term}”` : 'No matching stories found'));
@@ -714,7 +733,6 @@ $tabs.addEventListener('click', (e) => {
     return;
   }
   $search.value = '';
-  state.query = '';
   document.body.classList.remove('searching');
   load(btn.dataset.tab);
 });
@@ -735,21 +753,17 @@ let searchTimer = 0;
 function commitSearch() {
   clearTimeout(searchTimer);
   const term = $search.value.trim();
-  document.body.classList.toggle('searching', !!term && canSearchRemote());
-  if (term && canSearchRemote()) {
+  // In the mixed list the topic tabs still apply to results, so they aren't dimmed.
+  document.body.classList.toggle('searching', Boolean(term) && state.sources.length === 1);
+  if (term) {
     if (term !== state.term) runSearch(term);
   } else if (state.term) {
     load(state.tab); // box cleared: back to the feed (cached)
   }
 }
 $search.addEventListener('input', () => {
-  state.query = $search.value;
-  if (canSearchRemote()) {
-    clearTimeout(searchTimer);
-    searchTimer = setTimeout(commitSearch, 350);
-  } else if (state.status === 'ready') {
-    render(); // no server search for this tab: filter loaded stories only
-  }
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(commitSearch, 500);
 });
 $search.addEventListener('keydown', (e) => { if (e.key === 'Enter') commitSearch(); });
 
@@ -840,6 +854,7 @@ const FOOTERS = {
   ac: 'Powered by the Autocar India news sitemap',
   dev: 'Powered by the DEV Community API · No account needed',
   xda: 'Powered by the XDA Developers RSS feed',
+  reg: 'Powered by The Register RSS feed',
 };
 
 function applySources(sources) {
@@ -851,7 +866,6 @@ function applySources(sources) {
   buildTabs();
   resetFilters(sources);
   resetCaches();
-  state.query = '';
   state.term = '';
   $search.value = '';
   document.body.classList.remove('searching');

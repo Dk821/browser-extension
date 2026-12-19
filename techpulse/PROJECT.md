@@ -25,6 +25,7 @@ TechPulse is a news popup for Chrome and Microsoft Edge. It collects technology,
 | Autocar India | `ac` | News sitemap: `autocarindia.com/news-sitemap.xml` | No | No | No |
 | DEV Community | `dev` | `dev.to/api` | No | Yes | Reactions |
 | XDA Developers | `xda` | RSS: `xda-developers.com/feed/` | No | No | No |
+| The Register | `reg` | RSS: `theregister.com/headlines.rss` | No | No | No |
 
 ## Tabs
 
@@ -36,7 +37,7 @@ TechPulse is a news popup for Chrome and Microsoft Edge. It collects technology,
 | daily.dev | Popular, Discussed, AI, Open Source, DevOps |
 | Bluesky | Tech News, Flipboard, Open Source, Security, AI & Tech |
 | DEV Community | Top, Latest, AI, Programming |
-| Rundown AI, TechCrunch, Autocar India, XDA Developers | One tab each |
+| Rundown AI, TechCrunch, Autocar India, XDA Developers, The Register | One tab each |
 
 **Two or more sources ticked:** one mixed list, newest first, with a time filter (any time, 6 hours, 24 hours, 7 days).
 
@@ -48,13 +49,13 @@ TechPulse is a news popup for Chrome and Microsoft Edge. It collects technology,
 | Trending | Points weighed against age |
 | AI, Software, Coding, Programming, Cyber, Automobile | Keyword matches |
 
-Stories without points or comments (the four feed sources) do not appear in Popular, Discussed or Trending.
+Stories without points or comments (the five feed sources) do not appear in Popular, Discussed or Trending.
 
 The mixed list takes one feed from each source: HN Top, daily.dev Popular, Bluesky Tech News, DEV Top (week), and each RSS or sitemap feed.
 
 ## Features
 - Settings checklist to choose sources
-- Search: server-side for Hacker News and daily.dev when used alone; otherwise filters loaded stories
+- Search across all ticked sources; Rundown AI, Autocar India, XDA and The Register can only be searched within their latest feed
 - Article view inside the popup: image, description, opening paragraphs, **Read full article**
 - Conversation view for stories with comments (up to 80 comments)
 - Optional image and description previews in the list
@@ -84,7 +85,7 @@ assets/icons/    16, 48 and 128 px icons
 | Permission | Why |
 |---|---|
 | `storage` | Remember ticked sources and the daily.dev token |
-| Hacker News, Algolia, beehiiv, TechCrunch, Autocar India, dev.to, XDA | Load news (required) |
+| Hacker News, Algolia, beehiiv, TechCrunch, Autocar India, dev.to, XDA, The Register | Load news (required) |
 | `api.daily.dev` | Asked when daily.dev is saved |
 | All websites | Optional, asked for previews and article text on other sites |
 

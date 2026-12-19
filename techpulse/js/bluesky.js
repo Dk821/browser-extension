@@ -62,3 +62,19 @@ export async function loadPage(feedUri, { cursor = '', limit = 30 } = {}) {
     clearTimeout(timer);
   }
 }
+
+/** Search all of Bluesky (not only the curated feeds). One page: deeper pages need a login. */
+export async function search(term) {
+  const q = new URLSearchParams({ q: term, limit: '100' });
+  const res = await fetch(`https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?${q}`, {
+    signal: AbortSignal.timeout(TIMEOUT_MS), credentials: 'omit', headers: { Accept: 'application/json' },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  const seen = new Set();
+  return (Array.isArray(json.posts) ? json.posts : []).map((post) => toStory({ post })).filter((x) => {
+    if (!x || seen.has(x.id)) return false;
+    seen.add(x.id);
+    return true;
+  });
+}

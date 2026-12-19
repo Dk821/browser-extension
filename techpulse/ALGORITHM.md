@@ -44,7 +44,7 @@ All text is handled as plain text; HTML from a source is never inserted into the
 | daily.dev | Feed or tag, with your token | 20 | Cursor | 10 s |
 | Bluesky | `getFeed`; only posts that share a link | up to 30 | Cursor | 10 s |
 | DEV Community | `articles` | 20 | Page number | 10 s |
-| Rundown AI, TechCrunch, XDA Developers | One RSS file | whole file | None | 10 s |
+| Rundown AI, TechCrunch, XDA Developers, The Register | One RSS file | whole file | None | 10 s |
 | Autocar India | News sitemap | newest 40 | None | 10 s |
 
 - Hacker News stories load **8 at a time** in parallel. Deleted, dead and non-story items are skipped.
@@ -123,13 +123,18 @@ If a source gives no label, the first match wins: Show HN, Ask HN, AI, Cyber, Gi
 
 ## 6. Search
 
-| Situation | Behaviour |
-|---|---|
-| Hacker News only | Searches all of Hacker News (Algolia), 20 per page |
-| daily.dev only | Searches daily.dev with your token |
-| Anything else | Filters loaded stories by title and site; every word must match |
+Search asks every ticked source, not only the stories already loaded. It starts 500 ms after you stop typing.
 
-Server search waits 350 ms after you stop typing.
+| Source | What is searched | More results |
+|---|---|---|
+| Hacker News | All stories (Algolia), 20 per page | Yes |
+| daily.dev | All posts, with your token | Yes |
+| DEV Community | All articles | Yes |
+| TechCrunch | All articles (`?s=term&feed=rss2`), 20 per page | Yes |
+| Bluesky | All of Bluesky, first 100 posts; only posts with a link | No |
+| Rundown AI, Autocar India, XDA Developers, The Register | Only the latest feed (title, site, summary) | No |
+
+With two or more sources, results are merged, de-duplicated and sorted newest first. The time filter and topic tabs apply to the results.
 
 ## 7. When you open a story
 
