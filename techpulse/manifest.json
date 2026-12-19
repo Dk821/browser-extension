@@ -26,7 +26,9 @@
     "https://dev.to/*",
     "https://www.xda-developers.com/*",
     "https://www.theregister.com/*",
-    "https://api.theregister.com/*"
+    "https://api.theregister.com/*",
+    "https://www.engadget.com/*",
+    "https://huggingface.co/*"
   ],
   "permissions": [
     "storage"

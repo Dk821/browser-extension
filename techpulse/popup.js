@@ -19,6 +19,8 @@ const TECHCRUNCH = { rss: 'https://techcrunch.com/feed/', label: 'TechCrunch' };
 const AUTOCAR = { rss: 'https://www.autocarindia.com/news-sitemap.xml', label: 'Autocar India' };
 const XDA = { rss: 'https://www.xda-developers.com/feed/', label: 'XDA Developers' };
 const REGISTER = { rss: 'https://www.theregister.com/headlines.rss', label: 'The Register' };
+const ENGADGET = { rss: 'https://www.engadget.com/rss.xml', label: 'Engadget' };
+const HUGGINGFACE = { rss: 'https://huggingface.co/blog/feed.xml', label: 'Hugging Face' };
 
 // tab -> how to obtain its stories
 const HN_TABS = {
@@ -54,22 +56,26 @@ const BSKY_TABS = {
   security: { feedUri: 'at://did:plc:pcievrygrnjjg5ni7mjfgctb/app.bsky.feed.generator/hacker', label: 'Security' },
   ai: { feedUri: 'at://did:plc:rwvx7nvhwavvyi75m43lup6z/app.bsky.feed.generator/criticalai', label: 'AI & Tech' },
 };
-const SOURCES = { hn: HN_TABS, dd: DD_TABS, bsky: BSKY_TABS, rss: { rundown: RUNDOWN }, tc: { techcrunch: TECHCRUNCH }, ac: { autocar: AUTOCAR }, dev: DEV_TABS, xda: { xda: XDA }, reg: { register: REGISTER } };
-const NAMES = { hn: 'Hacker News', dd: 'daily.dev', bsky: 'Bluesky', rss: 'Rundown AI', tc: 'TechCrunch', ac: 'Autocar India', dev: 'DEV Community', xda: 'XDA Developers', reg: 'The Register' };
+const SOURCES = { hn: HN_TABS, dd: DD_TABS, bsky: BSKY_TABS, rss: { rundown: RUNDOWN }, tc: { techcrunch: TECHCRUNCH }, ac: { autocar: AUTOCAR }, dev: DEV_TABS, xda: { xda: XDA }, reg: { register: REGISTER }, eg: { engadget: ENGADGET }, hf: { huggingface: HUGGINGFACE } };
+const NAMES = { hn: 'Hacker News', dd: 'daily.dev', bsky: 'Bluesky', rss: 'Rundown AI', tc: 'TechCrunch', ac: 'Autocar India', dev: 'DEV Community', xda: 'XDA Developers', reg: 'The Register', eg: 'Engadget', hf: 'Hugging Face' };
 // What each source contributes when several are ticked
-const MAIN = { hn: HN_TABS.top, dd: DD_TABS.popular, bsky: BSKY_TABS.tech, rss: RUNDOWN, tc: TECHCRUNCH, ac: AUTOCAR, dev: DEV_TABS.top, xda: XDA, reg: REGISTER };
+const MAIN = { hn: HN_TABS.top, dd: DD_TABS.popular, bsky: BSKY_TABS.tech, rss: RUNDOWN, tc: TECHCRUNCH, ac: AUTOCAR, dev: DEV_TABS.top, xda: XDA, reg: REGISTER, eg: ENGADGET, hf: HUGGINGFACE };
 let TABS = HN_TABS;
 // Tabs over the mixed list; they filter or re-order what is loaded (no extra requests)
 const TOPICS = {
   '': 'All', popular: 'Popular', discussed: 'Discussed', ai: 'AI', software: 'Software',
   coding: 'Coding', trending: 'Trending', programming: 'Programming', security: 'Cyber', auto: 'Automobile',
 };
-// Points weighed against age, so fresh stories that are rising come first
-const heat = (s) => (s.score || 0) / ((Math.max(0, Date.now() / 1000 - s.time) / 3600 + 2) ** 1.5);
+// Engagement (comments count double) weighed against age. A story with no usable time counts as 30 days old.
+const trendingScore = (s) => {
+  const engagement = (s.score || 0) + 2 * (s.comments || 0);
+  const ageHours = s.time > 0 ? Math.max(0, Date.now() / 1000 - s.time) / 3600 : 720;
+  return engagement / Math.sqrt(ageHours + 2);
+};
 const RANKS = {
   popular: (s) => s.score || 0,
   discussed: (s) => s.comments || 0,
-  trending: heat,
+  trending: trendingScore,
 };
 
 /** One source keeps its own tabs; several are shown as a single mixed list. */
@@ -216,7 +222,7 @@ async function fetchMore(tab) {
 /* ---------- search (asks every ticked source, not only loaded stories) ---------- */
 
 // These offer no search, so only the stories currently in their feed can be checked.
-const FEED_ONLY = ['rss', 'ac', 'xda', 'reg'];
+const FEED_ONLY = ['rss', 'ac', 'xda', 'reg', 'eg', 'hf'];
 
 /** One page of results from one source. */
 async function searchOne(k, term, prev) {
@@ -523,9 +529,9 @@ function applyFilters(stories) {
   return rank ? list.sort((a, b) => rank(b) - rank(a)) : list;
 }
 
-// Look at the summary and daily.dev tag too; everything from The Rundown AI counts as AI.
+// Look at the summary and daily.dev tag too; everything from The Rundown AI and Hugging Face counts as AI.
 function matchesTopic(s) {
-  if (!state.topic || (state.topic === 'ai' && s.source === 'rss') || (state.topic === 'auto' && s.source === 'ac')) return true;
+  if (!state.topic || (state.topic === 'ai' && (s.source === 'rss' || s.source === 'hf')) || (state.topic === 'auto' && s.source === 'ac')) return true;
   // RSS feeds have no points or comments, so they can't be ranked by them
   if (RANKS[state.topic]) return RANKS[state.topic](s) > 0;
   return matchesCategory(state.topic, { title: `${s.title} ${s.summary || ''} ${s.tag || ''}`, host: s.host || '' });
@@ -855,6 +861,8 @@ const FOOTERS = {
   dev: 'Powered by the DEV Community API · No account needed',
   xda: 'Powered by the XDA Developers RSS feed',
   reg: 'Powered by The Register RSS feed',
+  eg: 'Powered by the Engadget RSS feed',
+  hf: 'Powered by the Hugging Face blog RSS feed',
 };
 
 function applySources(sources) {

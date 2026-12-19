@@ -26,6 +26,8 @@ TechPulse is a news popup for Chrome and Microsoft Edge. It collects technology,
 | DEV Community | `dev` | `dev.to/api` | No | Yes | Reactions |
 | XDA Developers | `xda` | RSS: `xda-developers.com/feed/` | No | No | No |
 | The Register | `reg` | RSS: `theregister.com/headlines.rss` | No | No | No |
+| Engadget | `eg` | RSS: `engadget.com/rss.xml` | No | No | No |
+| Hugging Face | `hf` | RSS: `huggingface.co/blog/feed.xml` | No | No | No |
 
 ## Tabs
 
@@ -37,7 +39,7 @@ TechPulse is a news popup for Chrome and Microsoft Edge. It collects technology,
 | daily.dev | Popular, Discussed, AI, Open Source, DevOps |
 | Bluesky | Tech News, Flipboard, Open Source, Security, AI & Tech |
 | DEV Community | Top, Latest, AI, Programming |
-| Rundown AI, TechCrunch, Autocar India, XDA Developers, The Register | One tab each |
+| Rundown AI, TechCrunch, Autocar India, XDA Developers, The Register, Engadget, Hugging Face | One tab each |
 
 **Two or more sources ticked:** one mixed list, newest first, with a time filter (any time, 6 hours, 24 hours, 7 days).
 
@@ -46,7 +48,7 @@ TechPulse is a news popup for Chrome and Microsoft Edge. It collects technology,
 | All | Everything, newest first |
 | Popular | Most points first |
 | Discussed | Most comments first |
-| Trending | Points weighed against age |
+| Trending | Points and comments weighed against age |
 | AI, Software, Coding, Programming, Cyber, Automobile | Keyword matches |
 
 Stories without points or comments (the five feed sources) do not appear in Popular, Discussed or Trending.
@@ -55,7 +57,7 @@ The mixed list takes one feed from each source: HN Top, daily.dev Popular, Blues
 
 ## Features
 - Settings checklist to choose sources
-- Search across all ticked sources; Rundown AI, Autocar India, XDA and The Register can only be searched within their latest feed
+- Search across all ticked sources; Rundown AI, Autocar India, XDA, The Register, Engadget and Hugging Face can only be searched within their latest feed
 - Article view inside the popup: image, description, opening paragraphs, **Read full article**
 - Conversation view for stories with comments (up to 80 comments)
 - Optional image and description previews in the list
@@ -85,7 +87,7 @@ assets/icons/    16, 48 and 128 px icons
 | Permission | Why |
 |---|---|
 | `storage` | Remember ticked sources and the daily.dev token |
-| Hacker News, Algolia, beehiiv, TechCrunch, Autocar India, dev.to, XDA, The Register | Load news (required) |
+| Hacker News, Algolia, beehiiv, TechCrunch, Autocar India, dev.to, XDA, The Register, Engadget, Hugging Face | Load news (required) |
 | `api.daily.dev` | Asked when daily.dev is saved |
 | All websites | Optional, asked for previews and article text on other sites |
 

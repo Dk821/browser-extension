@@ -44,7 +44,7 @@ All text is handled as plain text; HTML from a source is never inserted into the
 | daily.dev | Feed or tag, with your token | 20 | Cursor | 10 s |
 | Bluesky | `getFeed`; only posts that share a link | up to 30 | Cursor | 10 s |
 | DEV Community | `articles` | 20 | Page number | 10 s |
-| Rundown AI, TechCrunch, XDA Developers, The Register | One RSS file | whole file | None | 10 s |
+| Rundown AI, TechCrunch, XDA Developers, The Register, Engadget, Hugging Face | One RSS file | whole file | None | 10 s |
 | Autocar India | News sitemap | newest 40 | None | 10 s |
 
 - Hacker News stories load **8 at a time** in parallel. Deleted, dead and non-story items are skipped.
@@ -76,16 +76,16 @@ Ranking applies only to the mixed list. It re-orders what is already loaded and 
 | All and topic tabs | Newest first | `time` |
 | Popular | Highest score | `score` |
 | Discussed | Most comments | `comments` |
-| Trending | Score against age | `score / (ageHours + 2) ^ 1.5` |
+| Trending | Engagement against age | `(score + 2 * comments) / sqrt(ageHours + 2)` |
 
 **Trending example**
 
-| Story | Score | Age | Result |
-|---|---|---|---|
-| A | 100 | 1 hour | 100 / 3^1.5 = **19.2** |
-| B | 500 | 24 hours | 500 / 26^1.5 = **3.8** |
+| Story | Score | Comments | Age | Result |
+|---|---|---|---|---|
+| A | 100 | 20 | 1 hour | (100 + 40) / sqrt(3) = **80.8** |
+| B | 500 | 200 | 24 hours | (500 + 400) / sqrt(26) = **176.5** |
 
-A ranks higher: it has fewer points but is rising faster. The `+2` stops very new stories from getting extreme values.
+B ranks higher: age lowers the result slowly, so strong engagement can outweigh freshness. Comments count double. A story with no usable timestamp counts as 30 days old.
 
 **Notes**
 - Popular, Discussed and Trending show only stories with a value above 0, so RSS and sitemap stories are not in them.
@@ -102,7 +102,7 @@ Any time, 6 hours, 24 hours or 7 days. A story stays if `time >= now - hours`.
 ### Topic tabs
 | Tab | A story is included when |
 |---|---|
-| AI | Words such as AI, LLM, OpenAI, Claude, machine learning; all Rundown AI stories |
+| AI | Words such as AI, LLM, OpenAI, Claude, machine learning; all Rundown AI and Hugging Face stories |
 | Coding | Programming, developer, API, database, Linux, Docker, language names |
 | Programming | Narrower: languages, compiler, algorithm, syntax, concurrency |
 | Cyber | Security, vulnerability, CVE, malware, breach, hacker, privacy |
@@ -132,7 +132,7 @@ Search asks every ticked source, not only the stories already loaded. It starts 
 | DEV Community | All articles | Yes |
 | TechCrunch | All articles (`?s=term&feed=rss2`), 20 per page | Yes |
 | Bluesky | All of Bluesky, first 100 posts; only posts with a link | No |
-| Rundown AI, Autocar India, XDA Developers, The Register | Only the latest feed (title, site, summary) | No |
+| Rundown AI, Autocar India, XDA Developers, The Register, Engadget, Hugging Face | Only the latest feed (title, site, summary) | No |
 
 With two or more sources, results are merged, de-duplicated and sorted newest first. The time filter and topic tabs apply to the results.
 
