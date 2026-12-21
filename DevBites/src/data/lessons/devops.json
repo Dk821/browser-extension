@@ -1,0 +1,243 @@
+[
+ {
+  "id": "devops-1",
+  "title": "What is DevOps",
+  "explanation": "DevOps is a way of working where development and operations share responsibility and automate delivery.",
+  "example": "Developers deploy several times a day and also watch how their service behaves.",
+  "useCase": "Shipping software quickly and safely.",
+  "points": [
+   "Culture matters as much as tools",
+   "Automate repeated work",
+   "Measure and learn from failures"
+  ],
+  "pros": [
+   "Faster releases",
+   "Quicker recovery"
+  ],
+  "cons": [
+   "Needs organisation-wide change"
+  ],
+  "related": [
+   "SRE",
+   "Agile",
+   "Platform Engineering"
+  ]
+ },
+ {
+  "id": "devops-2",
+  "title": "Git and Branching",
+  "explanation": "Git records the history of files, and branches let people work separately before merging.",
+  "example": "A feature branch is reviewed in a pull request before joining main.",
+  "useCase": "Every software project.",
+  "points": [
+   "Commit small logical changes",
+   "Pull often to avoid big conflicts",
+   "Never commit secrets"
+  ],
+  "pros": [
+   "Full history",
+   "Easy collaboration"
+  ],
+  "cons": [
+   "Some commands are confusing"
+  ],
+  "related": [
+   "GitHub",
+   "Trunk-based Development",
+   "Pull Requests"
+  ]
+ },
+ {
+  "id": "devops-3",
+  "title": "Continuous Integration",
+  "explanation": "CI automatically builds and tests every change as soon as it is pushed.",
+  "example": "A pull request is blocked because a test fails.",
+  "useCase": "Catching integration problems early.",
+  "points": [
+   "Keep the pipeline fast",
+   "Fix a broken build first",
+   "Run the same checks for everyone"
+  ],
+  "pros": [
+   "Early feedback",
+   "Consistent quality"
+  ],
+  "cons": [
+   "Flaky tests destroy trust"
+  ],
+  "related": [
+   "GitHub Actions",
+   "Jenkins",
+   "GitLab CI"
+  ]
+ },
+ {
+  "id": "devops-4",
+  "title": "Continuous Delivery and Deployment",
+  "explanation": "Delivery keeps every build ready to release; deployment releases it automatically.",
+  "example": "Merged code reaches production in ten minutes without manual steps.",
+  "useCase": "Frequent, low-risk releases.",
+  "points": [
+   "Build once and promote the same artifact",
+   "Keep a rollback plan",
+   "Use feature flags to separate deploy from release"
+  ],
+  "pros": [
+   "Small changes are easier to debug"
+  ],
+  "cons": [
+   "Needs strong tests and monitoring"
+  ],
+  "related": [
+   "Feature Flags",
+   "Argo CD",
+   "Artifacts"
+  ]
+ },
+ {
+  "id": "devops-5",
+  "title": "GitHub Actions",
+  "explanation": "GitHub Actions runs automated workflows described in YAML files inside a repository.",
+  "example": "Every push runs linting and tests, and a tag publishes a release.",
+  "useCase": "CI and CD for GitHub projects.",
+  "points": [
+   "Workflows contain jobs and steps",
+   "Store credentials as secrets",
+   "Pin third-party actions to a commit"
+  ],
+  "pros": [
+   "No separate server",
+   "Large action marketplace"
+  ],
+  "cons": [
+   "Usage limits",
+   "YAML debugging is slow"
+  ],
+  "related": [
+   "CI",
+   "Runners",
+   "OIDC"
+  ]
+ },
+ {
+  "id": "devops-6",
+  "title": "Infrastructure with Terraform",
+  "explanation": "Terraform creates and changes cloud resources from declarative configuration files.",
+  "example": "One command creates a network, a database and servers in a new region.",
+  "useCase": "Managing infrastructure across providers.",
+  "points": [
+   "Run plan before apply",
+   "Protect the state file",
+   "Reuse modules"
+  ],
+  "pros": [
+   "Works with many providers",
+   "Reviewable changes"
+  ],
+  "cons": [
+   "State management needs care"
+  ],
+  "related": [
+   "OpenTofu",
+   "CloudFormation",
+   "Ansible"
+  ]
+ },
+ {
+  "id": "devops-7",
+  "title": "Deployment Strategies",
+  "explanation": "Rolling, blue-green and canary releases update software while limiting the damage of a bad version.",
+  "example": "A new version first serves 5 percent of users while errors are watched.",
+  "useCase": "Zero-downtime releases.",
+  "points": [
+   "Blue-green switches between two environments",
+   "Canary grows gradually",
+   "Database changes must stay backward compatible"
+  ],
+  "pros": [
+   "Safer releases",
+   "Fast rollback"
+  ],
+  "cons": [
+   "Extra capacity and tooling needed"
+  ],
+  "related": [
+   "Load Balancer",
+   "Kubernetes",
+   "Feature Flags"
+  ]
+ },
+ {
+  "id": "devops-8",
+  "title": "Monitoring and Observability",
+  "explanation": "Metrics, logs and traces show whether a system is healthy and help explain why it is not.",
+  "example": "An alert fires when checkout errors pass 2 percent.",
+  "useCase": "Running production services.",
+  "points": [
+   "Alert on user-visible symptoms",
+   "Use structured logs",
+   "Trace requests across services"
+  ],
+  "pros": [
+   "Finds problems sooner",
+   "Supports data-driven decisions"
+  ],
+  "cons": [
+   "Too many alerts get ignored",
+   "Storage costs"
+  ],
+  "related": [
+   "Prometheus",
+   "Grafana",
+   "OpenTelemetry"
+  ]
+ },
+ {
+  "id": "devops-9",
+  "title": "Secrets Management",
+  "explanation": "Secrets such as passwords and keys belong in a protected store, not in source code.",
+  "example": "The app reads its database password from a secrets manager at start-up.",
+  "useCase": "Protecting credentials in pipelines and apps.",
+  "points": [
+   "Rotate secrets",
+   "Give each service its own",
+   "Scan repositories for leaks"
+  ],
+  "pros": [
+   "Less exposure",
+   "Central auditing"
+  ],
+  "cons": [
+   "Adds setup and dependencies"
+  ],
+  "related": [
+   "Vault",
+   "AWS Secrets Manager",
+   "OIDC"
+  ]
+ },
+ {
+  "id": "devops-10",
+  "title": "Incident Response",
+  "explanation": "Incident response is the agreed way to detect, fix and learn from outages.",
+  "example": "The on-call engineer rolls back a release, informs users and later writes a blameless review.",
+  "useCase": "Handling production failures calmly.",
+  "points": [
+   "Restore service before finding every cause",
+   "Give one person the lead",
+   "Track follow-up actions"
+  ],
+  "pros": [
+   "Shorter outages",
+   "Continuous improvement"
+  ],
+  "cons": [
+   "On-call work can be tiring"
+  ],
+  "related": [
+   "Runbooks",
+   "SLOs",
+   "Postmortems"
+  ]
+ }
+]

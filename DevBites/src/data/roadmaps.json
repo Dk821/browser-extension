@@ -1,0 +1,118 @@
+[
+ {
+  "id": "cloud",
+  "name": "AWS Cloud Engineer",
+  "lessons": [
+   "aws-1",
+   "aws-5",
+   "aws-6",
+   "aws-2",
+   "aws-3",
+   "aws-9",
+   "aws-7",
+   "aws-8",
+   "aws-4",
+   "aws-10",
+   "devops-2",
+   "devops-6",
+   "security-2"
+  ]
+ },
+ {
+  "id": "ai",
+  "name": "AI Engineer",
+  "lessons": [
+   "python-1",
+   "python-8",
+   "ai-1",
+   "ai-2",
+   "ai-4",
+   "ai-3",
+   "ai-5",
+   "ai-6",
+   "ai-7",
+   "ai-8",
+   "ai-9",
+   "ai-10"
+  ]
+ },
+ {
+  "id": "python",
+  "name": "Python Developer",
+  "lessons": [
+   "python-1",
+   "python-2",
+   "python-3",
+   "python-4",
+   "python-5",
+   "python-6",
+   "python-7",
+   "python-9",
+   "python-10",
+   "python-8",
+   "databases-1",
+   "databases-2"
+  ]
+ },
+ {
+  "id": "fullstack",
+  "name": "Full Stack Developer",
+  "lessons": [
+   "javascript-1",
+   "javascript-6",
+   "javascript-7",
+   "javascript-8",
+   "javascript-9",
+   "javascript-10",
+   "react-1",
+   "react-2",
+   "react-3",
+   "react-4",
+   "react-7",
+   "python-10",
+   "python-8",
+   "databases-1",
+   "databases-3"
+  ]
+ },
+ {
+  "id": "devops",
+  "name": "DevOps Engineer",
+  "lessons": [
+   "devops-1",
+   "devops-2",
+   "devops-3",
+   "devops-4",
+   "devops-5",
+   "docker-1",
+   "docker-2",
+   "docker-4",
+   "docker-6",
+   "docker-7",
+   "docker-8",
+   "devops-6",
+   "devops-7",
+   "devops-8"
+  ]
+ },
+ {
+  "id": "backend",
+  "name": "Backend Developer",
+  "lessons": [
+   "python-1",
+   "python-7",
+   "python-8",
+   "python-10",
+   "databases-1",
+   "databases-3",
+   "databases-5",
+   "databases-6",
+   "databases-8",
+   "security-2",
+   "security-3",
+   "system-design-3",
+   "system-design-4",
+   "system-design-8"
+  ]
+ }
+]

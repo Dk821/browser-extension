@@ -1,0 +1,259 @@
+[
+ {
+  "id": "aws-1",
+  "title": "Cloud Computing Basics",
+  "explanation": "Cloud computing means renting computers, storage and software over the internet and paying for what you use, instead of buying hardware.",
+  "example": "A startup launches its website on rented servers in minutes and adds more only when traffic grows.",
+  "useCase": "Hosting apps without owning a data centre.",
+  "points": [
+   "IaaS gives virtual machines",
+   "PaaS runs your code",
+   "SaaS is ready software",
+   "Regions contain isolated availability zones",
+   "Security is shared between provider and customer"
+  ],
+  "pros": [
+   "Fast to start",
+   "Scales on demand",
+   "No hardware upkeep"
+  ],
+  "cons": [
+   "Costs can grow unnoticed",
+   "Depends on the internet and the provider"
+  ],
+  "related": [
+   "AWS",
+   "Microsoft Azure",
+   "Google Cloud"
+  ]
+ },
+ {
+  "id": "aws-2",
+  "title": "Amazon EC2",
+  "explanation": "EC2 provides virtual servers, called instances, that you choose by CPU, memory and operating system.",
+  "example": "An online shop runs its web server on two instances in different availability zones.",
+  "useCase": "Running applications that need full control of the server.",
+  "points": [
+   "An AMI is the image an instance starts from",
+   "Security groups act as a firewall",
+   "Spot instances are cheap but can be interrupted"
+  ],
+  "pros": [
+   "Full control",
+   "Many instance sizes",
+   "Per-second billing for most types"
+  ],
+  "cons": [
+   "You patch and manage the OS",
+   "Idle instances still cost money"
+  ],
+  "related": [
+   "Auto Scaling",
+   "Elastic Load Balancing",
+   "EBS"
+  ]
+ },
+ {
+  "id": "aws-3",
+  "title": "Amazon S3",
+  "explanation": "S3 stores files as objects inside buckets and can hold practically unlimited data.",
+  "example": "A photo app saves every upload to S3 and serves it through a CDN.",
+  "useCase": "Storing images, backups, logs and static websites.",
+  "points": [
+   "Objects are identified by a key",
+   "Buckets are private by default",
+   "Storage classes trade access speed for price"
+  ],
+  "pros": [
+   "Very durable",
+   "Cheap at scale",
+   "No capacity planning"
+  ],
+  "cons": [
+   "Not a normal file system",
+   "Public access mistakes can leak data"
+  ],
+  "related": [
+   "CloudFront",
+   "Glacier",
+   "Lifecycle rules"
+  ]
+ },
+ {
+  "id": "aws-4",
+  "title": "AWS Lambda",
+  "explanation": "Lambda runs your function only when an event happens, with no server to manage.",
+  "example": "Uploading a picture triggers a function that creates a thumbnail.",
+  "useCase": "Event-driven tasks and small APIs.",
+  "points": [
+   "Billed by requests and run time",
+   "A run is limited to 15 minutes",
+   "Cold starts add delay to the first call"
+  ],
+  "pros": [
+   "Scales automatically",
+   "No idle cost",
+   "Little operations work"
+  ],
+  "cons": [
+   "Time and size limits",
+   "Harder to debug locally"
+  ],
+  "related": [
+   "API Gateway",
+   "EventBridge",
+   "Step Functions"
+  ]
+ },
+ {
+  "id": "aws-5",
+  "title": "AWS IAM",
+  "explanation": "IAM controls who can do what in your AWS account using users, roles and policies.",
+  "example": "A Lambda function gets a role that may read one S3 bucket and nothing else.",
+  "useCase": "Granting safe access to people and services.",
+  "points": [
+   "Give the least privilege needed",
+   "Prefer roles over long-lived access keys",
+   "Turn on MFA for people"
+  ],
+  "pros": [
+   "Fine-grained control",
+   "No extra charge",
+   "Central audit of permissions"
+  ],
+  "cons": [
+   "Policies can be hard to read",
+   "Over-broad permissions are a common mistake"
+  ],
+  "related": [
+   "STS",
+   "IAM Identity Center",
+   "CloudTrail"
+  ]
+ },
+ {
+  "id": "aws-6",
+  "title": "Amazon VPC",
+  "explanation": "A VPC is your own private network in AWS, divided into subnets with rules for traffic.",
+  "example": "The web server sits in a public subnet while the database stays in a private one.",
+  "useCase": "Isolating and protecting cloud resources.",
+  "points": [
+   "Public subnets route to an internet gateway",
+   "NAT lets private servers reach out",
+   "Security groups are stateful, network ACLs are not"
+  ],
+  "pros": [
+   "Strong isolation",
+   "Custom addressing and routing"
+  ],
+  "cons": [
+   "Networking concepts take time to learn",
+   "NAT gateways add cost"
+  ],
+  "related": [
+   "Security Groups",
+   "Transit Gateway",
+   "VPC Endpoints"
+  ]
+ },
+ {
+  "id": "aws-7",
+  "title": "Amazon RDS",
+  "explanation": "RDS is a managed relational database service that handles backups, patching and failover.",
+  "example": "A booking system uses PostgreSQL on RDS with a standby copy in another zone.",
+  "useCase": "Running SQL databases without managing servers.",
+  "points": [
+   "Supports PostgreSQL, MySQL, MariaDB and others",
+   "Multi-AZ improves availability",
+   "Read replicas spread read traffic"
+  ],
+  "pros": [
+   "Automated backups",
+   "Easy failover"
+  ],
+  "cons": [
+   "Less control than self-hosting",
+   "Costs more than a small self-run server"
+  ],
+  "related": [
+   "Aurora",
+   "DynamoDB",
+   "ElastiCache"
+  ]
+ },
+ {
+  "id": "aws-8",
+  "title": "Amazon DynamoDB",
+  "explanation": "DynamoDB is a managed NoSQL key-value database with very low response times at any size.",
+  "example": "A game stores each player's progress under the player ID.",
+  "useCase": "Sessions, carts, profiles and other key-based data.",
+  "points": [
+   "Design tables around your queries",
+   "The partition key spreads data",
+   "On-demand mode needs no capacity planning"
+  ],
+  "pros": [
+   "Fast and serverless",
+   "Scales very far"
+  ],
+  "cons": [
+   "No joins",
+   "Changing access patterns later is difficult"
+  ],
+  "related": [
+   "Lambda",
+   "DynamoDB Streams",
+   "DAX"
+  ]
+ },
+ {
+  "id": "aws-9",
+  "title": "Load Balancing and Auto Scaling",
+  "explanation": "A load balancer spreads requests across servers, and auto scaling adds or removes servers as demand changes.",
+  "example": "A ticket site grows from two to twenty servers when sales open, then shrinks again.",
+  "useCase": "Keeping apps available during traffic spikes.",
+  "points": [
+   "Health checks remove broken servers",
+   "Servers should be stateless",
+   "Scale on metrics such as CPU or request count"
+  ],
+  "pros": [
+   "Higher availability",
+   "Pays only for needed capacity"
+  ],
+  "cons": [
+   "Scaling takes a little time",
+   "Stateful apps need redesign"
+  ],
+  "related": [
+   "Elastic Load Balancing",
+   "CloudWatch",
+   "EC2"
+  ]
+ },
+ {
+  "id": "aws-10",
+  "title": "CloudFormation and Infrastructure as Code",
+  "explanation": "Infrastructure as code describes cloud resources in text files so they can be created the same way every time.",
+  "example": "A team creates an identical test environment from one template and deletes it at night.",
+  "useCase": "Repeatable, reviewable environments.",
+  "points": [
+   "Keep templates in version control",
+   "Preview changes before applying",
+   "Avoid manual console edits that cause drift"
+  ],
+  "pros": [
+   "Consistent results",
+   "Easy to review and roll back"
+  ],
+  "cons": [
+   "Learning curve",
+   "Large templates get hard to maintain"
+  ],
+  "related": [
+   "Terraform",
+   "AWS CDK",
+   "AWS SAM"
+  ]
+ }
+]

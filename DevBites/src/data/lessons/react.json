@@ -1,0 +1,238 @@
+[
+ {
+  "id": "react-1",
+  "title": "Components and JSX",
+  "explanation": "React builds interfaces from components, which are functions that return markup written as JSX.",
+  "example": "A product page is made of Header, ProductCard and ReviewList components.",
+  "useCase": "Reusable user interfaces.",
+  "points": [
+   "Component names start with a capital letter",
+   "JSX is turned into JavaScript",
+   "Keep components small"
+  ],
+  "pros": [
+   "Reuse",
+   "Clear structure"
+  ],
+  "cons": [
+   "Requires a build tool in most projects"
+  ],
+  "related": [
+   "Virtual DOM",
+   "Vite",
+   "Design Systems"
+  ]
+ },
+ {
+  "id": "react-2",
+  "title": "Props and State",
+  "explanation": "Props are inputs passed by a parent, and state is data a component remembers and can change.",
+  "example": "A Counter gets its label as a prop and keeps the count in state.",
+  "useCase": "Making interfaces respond to users.",
+  "points": [
+   "Props are read-only",
+   "Updating state re-renders",
+   "Lift state up when siblings share it"
+  ],
+  "pros": [
+   "Predictable data flow"
+  ],
+  "cons": [
+   "Passing props through many layers is tedious"
+  ],
+  "related": [
+   "useState",
+   "Context",
+   "Redux"
+  ]
+ },
+ {
+  "id": "react-3",
+  "title": "useState and Re-rendering",
+  "explanation": "useState stores a value between renders and gives a function to update it.",
+  "example": "A search box keeps what the user typed.",
+  "useCase": "Forms, toggles and counters.",
+  "points": [
+   "Updates are applied on the next render",
+   "Use the function form when the new value depends on the old",
+   "Never mutate objects in state directly"
+  ],
+  "pros": [
+   "Simple local state"
+  ],
+  "cons": [
+   "Stale values can surprise beginners"
+  ],
+  "related": [
+   "Hooks",
+   "useReducer",
+   "Immutability"
+  ]
+ },
+ {
+  "id": "react-4",
+  "title": "useEffect",
+  "explanation": "An effect synchronises a component with something outside React, such as a server or a timer.",
+  "example": "A chat component connects on mount and disconnects when closed.",
+  "useCase": "Subscriptions, timers and manual data fetching.",
+  "points": [
+   "List every dependency",
+   "Return a clean-up function",
+   "Do not use effects for values you can calculate while rendering"
+  ],
+  "pros": [
+   "Clear place for side effects"
+  ],
+  "cons": [
+   "Easy to create loops and race conditions"
+  ],
+  "related": [
+   "Custom Hooks",
+   "TanStack Query",
+   "Strict Mode"
+  ]
+ },
+ {
+  "id": "react-5",
+  "title": "Lists and Keys",
+  "explanation": "When rendering a list, a stable key tells React which item is which.",
+  "example": "Reordering tasks keeps each checkbox with the right task.",
+  "useCase": "Any dynamic list.",
+  "points": [
+   "Use IDs from the data",
+   "Avoid array indexes if items move",
+   "Keys are unique among siblings"
+  ],
+  "pros": [
+   "Correct and efficient updates"
+  ],
+  "cons": [
+   "Wrong keys cause subtle bugs"
+  ],
+  "related": [
+   "Reconciliation",
+   "Virtual DOM",
+   "Memoisation"
+  ]
+ },
+ {
+  "id": "react-6",
+  "title": "Context API",
+  "explanation": "Context makes a value available to a whole component tree without passing props through each level.",
+  "example": "The current theme is read by buttons deep inside the page.",
+  "useCase": "Theme, language and signed-in user.",
+  "points": [
+   "A provider supplies the value",
+   "Consumers re-render when it changes",
+   "Split contexts that change often"
+  ],
+  "pros": [
+   "No prop drilling",
+   "Built in"
+  ],
+  "cons": [
+   "Can cause extra re-renders"
+  ],
+  "related": [
+   "useContext",
+   "Zustand",
+   "Redux"
+  ]
+ },
+ {
+  "id": "react-7",
+  "title": "Routing",
+  "explanation": "A router shows different screens for different URLs without reloading the whole page.",
+  "example": "/products/7 opens the detail view for product 7.",
+  "useCase": "Single-page applications with several views.",
+  "points": [
+   "Read values from URL parameters",
+   "Load routes lazily",
+   "Handle unknown paths"
+  ],
+  "pros": [
+   "Shareable links",
+   "Fast navigation"
+  ],
+  "cons": [
+   "Needs server fallback configuration"
+  ],
+  "related": [
+   "React Router",
+   "Next.js",
+   "History API"
+  ]
+ },
+ {
+  "id": "react-8",
+  "title": "Performance in React",
+  "explanation": "React is usually fast; measure first, then avoid unnecessary work where it matters.",
+  "example": "A table with 10,000 rows renders only the visible ones.",
+  "useCase": "Large or slow interfaces.",
+  "points": [
+   "Profile before optimising",
+   "memo, useMemo and useCallback reduce repeats",
+   "Virtualise long lists"
+  ],
+  "pros": [
+   "Smoother interfaces"
+  ],
+  "cons": [
+   "Premature memoisation adds complexity"
+  ],
+  "related": [
+   "React Compiler",
+   "Code Splitting",
+   "Profiler"
+  ]
+ },
+ {
+  "id": "react-9",
+  "title": "Server Components and Next.js",
+  "explanation": "Next.js is a React framework that can render on the server, and server components send less JavaScript to the browser.",
+  "example": "A blog page fetches posts on the server and arrives ready to read.",
+  "useCase": "Content sites and full-stack web apps.",
+  "points": [
+   "Client components handle interaction",
+   "Server components can read data directly",
+   "Caching rules matter"
+  ],
+  "pros": [
+   "Faster first load",
+   "Good for search engines"
+  ],
+  "cons": [
+   "More concepts to learn",
+   "Needs suitable hosting"
+  ],
+  "related": [
+   "SSR",
+   "Static Generation",
+   "Remix"
+  ]
+ },
+ {
+  "id": "react-10",
+  "title": "Testing React Apps",
+  "explanation": "Component tests check what the user sees and does rather than internal details.",
+  "example": "A test types an email, clicks Subscribe and expects a thank-you message.",
+  "useCase": "Confidence when changing the interface.",
+  "points": [
+   "Find elements by role or label",
+   "Mock network calls",
+   "Add a few end-to-end tests for key flows"
+  ],
+  "pros": [
+   "Catches regressions",
+   "Encourages accessibility"
+  ],
+  "cons": [
+   "Setup takes effort"
+  ],
+  "related": [
+   "Vitest",
+   "Testing Library",
+   "Playwright"
+  ]
+ }
+]

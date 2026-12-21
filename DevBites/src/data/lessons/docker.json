@@ -1,0 +1,237 @@
+[
+ {
+  "id": "docker-1",
+  "title": "Containers",
+  "explanation": "A container packages an app with what it needs and runs it isolated while sharing the host kernel.",
+  "example": "The same container runs on a laptop and on a cloud server.",
+  "useCase": "Consistent environments.",
+  "points": [
+   "Lighter than virtual machines",
+   "Containers are disposable",
+   "Store data outside the container"
+  ],
+  "pros": [
+   "Portable",
+   "Starts in seconds"
+  ],
+  "cons": [
+   "Weaker isolation than virtual machines"
+  ],
+  "related": [
+   "Docker",
+   "OCI",
+   "Virtual Machines"
+  ]
+ },
+ {
+  "id": "docker-2",
+  "title": "Docker Images and Dockerfiles",
+  "explanation": "An image is a read-only template built in layers from a Dockerfile.",
+  "example": "A Dockerfile copies a Python app, installs packages and sets the start command.",
+  "useCase": "Packaging applications.",
+  "points": [
+   "Order steps so dependencies are cached",
+   "Use small base images",
+   "Pin versions"
+  ],
+  "pros": [
+   "Repeatable builds",
+   "Layer caching"
+  ],
+  "cons": [
+   "Careless files make huge images"
+  ],
+  "related": [
+   "Multi-stage Builds",
+   "Registry",
+   "BuildKit"
+  ]
+ },
+ {
+  "id": "docker-3",
+  "title": "Volumes and Networking",
+  "explanation": "Volumes keep data after containers stop, and networks let containers talk to each other by name.",
+  "example": "A database container stores its files in a volume.",
+  "useCase": "Stateful services and multi-container apps.",
+  "points": [
+   "Publish a port to reach a container from the host",
+   "Containers on one network resolve names",
+   "Bind mounts suit development"
+  ],
+  "pros": [
+   "Data survives restarts",
+   "Simple service discovery"
+  ],
+  "cons": [
+   "Permissions on mounts can be tricky"
+  ],
+  "related": [
+   "Bind Mounts",
+   "Bridge Network",
+   "Compose"
+  ]
+ },
+ {
+  "id": "docker-4",
+  "title": "Docker Compose",
+  "explanation": "Compose describes several containers in one file and starts them together.",
+  "example": "One command starts a web app, database and cache for local development.",
+  "useCase": "Local development and small deployments.",
+  "points": [
+   "Services are defined in YAML",
+   "depends_on controls start order",
+   "Healthchecks confirm readiness"
+  ],
+  "pros": [
+   "Easy setup for new developers"
+  ],
+  "cons": [
+   "Not a cluster orchestrator"
+  ],
+  "related": [
+   "Kubernetes",
+   "Dev Containers",
+   "Docker"
+  ]
+ },
+ {
+  "id": "docker-5",
+  "title": "Container Security",
+  "explanation": "Secure containers use trusted images, few privileges and regular updates.",
+  "example": "An app runs as a non-root user with a read-only file system.",
+  "useCase": "Any production container.",
+  "points": [
+   "Do not run as root",
+   "Never bake secrets into images",
+   "Scan images for known flaws"
+  ],
+  "pros": [
+   "Smaller attack surface"
+  ],
+  "cons": [
+   "Needs ongoing maintenance"
+  ],
+  "related": [
+   "Trivy",
+   "Distroless",
+   "Least Privilege"
+  ]
+ },
+ {
+  "id": "docker-6",
+  "title": "Kubernetes Basics",
+  "explanation": "Kubernetes runs containers across many machines and keeps them in the state you declare.",
+  "example": "If a machine dies, its apps are started on another.",
+  "useCase": "Running many services at scale.",
+  "points": [
+   "The control plane decides, worker nodes run",
+   "You declare desired state",
+   "kubectl is the command-line tool"
+  ],
+  "pros": [
+   "Self-healing",
+   "Portable across clouds"
+  ],
+  "cons": [
+   "Complex to learn and operate"
+  ],
+  "related": [
+   "EKS",
+   "Helm",
+   "Containers"
+  ]
+ },
+ {
+  "id": "docker-7",
+  "title": "Pods and Deployments",
+  "explanation": "A pod is one or more containers that run together, and a deployment keeps the chosen number of pods running.",
+  "example": "A deployment keeps three copies of an API and updates them one at a time.",
+  "useCase": "Running stateless applications.",
+  "points": [
+   "Pods are temporary",
+   "Rolling updates are built in",
+   "Set resource requests and limits"
+  ],
+  "pros": [
+   "Easy scaling and rollback"
+  ],
+  "cons": [
+   "Stateful apps need other objects"
+  ],
+  "related": [
+   "ReplicaSet",
+   "StatefulSet",
+   "Autoscaling"
+  ]
+ },
+ {
+  "id": "docker-8",
+  "title": "Services and Ingress",
+  "explanation": "A service gives pods a stable address, and ingress routes outside web traffic to services.",
+  "example": "shop.example.com/api is routed to the API service.",
+  "useCase": "Exposing applications.",
+  "points": [
+   "ClusterIP is internal",
+   "LoadBalancer asks the cloud for a balancer",
+   "Ingress needs a controller"
+  ],
+  "pros": [
+   "Stable networking",
+   "Central routing"
+  ],
+  "cons": [
+   "Networking is hard to troubleshoot"
+  ],
+  "related": [
+   "Gateway API",
+   "Service Mesh",
+   "DNS"
+  ]
+ },
+ {
+  "id": "docker-9",
+  "title": "ConfigMaps and Secrets",
+  "explanation": "These objects hold configuration and sensitive values separately from the image.",
+  "example": "The same image uses different database addresses in test and production.",
+  "useCase": "Environment-specific settings.",
+  "points": [
+   "Inject as files or environment variables",
+   "Base64 in Secrets is not encryption",
+   "Restrict access with RBAC"
+  ],
+  "pros": [
+   "One image for every environment"
+  ],
+  "cons": [
+   "Secrets need extra protection"
+  ],
+  "related": [
+   "RBAC",
+   "External Secrets",
+   "Helm"
+  ]
+ },
+ {
+  "id": "docker-10",
+  "title": "Health Probes",
+  "explanation": "Probes tell Kubernetes whether a container is alive and ready for traffic.",
+  "example": "Traffic waits until the app has loaded its data.",
+  "useCase": "Reliable rollouts.",
+  "points": [
+   "Liveness failures restart the container",
+   "Readiness failures remove it from traffic",
+   "Startup probes protect slow apps"
+  ],
+  "pros": [
+   "Automatic recovery"
+  ],
+  "cons": [
+   "Aggressive probes cause restart loops"
+  ],
+  "related": [
+   "Deployments",
+   "Monitoring",
+   "Rolling Updates"
+  ]
+ }
+]

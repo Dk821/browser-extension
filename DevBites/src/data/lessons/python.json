@@ -1,0 +1,245 @@
+[
+ {
+  "id": "python-1",
+  "title": "Python Basics",
+  "explanation": "Python is a readable, general-purpose language that uses indentation to group code.",
+  "example": "A ten-line script renames hundreds of files.",
+  "useCase": "Automation, web backends and data work.",
+  "points": [
+   "Variables need no type declaration",
+   "Indentation is part of the syntax",
+   "A huge standard library is included"
+  ],
+  "pros": [
+   "Easy to learn",
+   "Very wide ecosystem"
+  ],
+  "cons": [
+   "Slower than compiled languages",
+   "Indentation errors confuse beginners"
+  ],
+  "related": [
+   "pip",
+   "PyPI",
+   "REPL"
+  ]
+ },
+ {
+  "id": "python-2",
+  "title": "Lists, Tuples, Sets and Dictionaries",
+  "explanation": "These built-in collections hold many values: lists can change, tuples cannot, sets keep unique items and dictionaries map keys to values.",
+  "example": "A dictionary counts how often each word appears in a text.",
+  "useCase": "Organising data in almost every program.",
+  "points": [
+   "Dictionary lookup is fast on average",
+   "Sets remove duplicates",
+   "Tuples can be dictionary keys if their items are hashable"
+  ],
+  "pros": [
+   "Built in and flexible",
+   "Clear syntax"
+  ],
+  "cons": [
+   "Choosing the wrong one slows code",
+   "Shared mutable lists cause surprises"
+  ],
+  "related": [
+   "collections",
+   "Comprehensions",
+   "Big O"
+  ]
+ },
+ {
+  "id": "python-3",
+  "title": "Functions and Decorators",
+  "explanation": "A function is a reusable block of code, and a decorator wraps a function to add behaviour.",
+  "example": "A @retry decorator repeats a failed network call three times.",
+  "useCase": "Logging, caching and access checks.",
+  "points": [
+   "Functions are values",
+   "Avoid mutable default arguments",
+   "functools.wraps keeps the original name"
+  ],
+  "pros": [
+   "Less repetition",
+   "Keeps business code clean"
+  ],
+  "cons": [
+   "Stacked decorators are hard to follow"
+  ],
+  "related": [
+   "Closures",
+   "functools",
+   "Higher-order functions"
+  ]
+ },
+ {
+  "id": "python-4",
+  "title": "Object-Oriented Python",
+  "explanation": "Classes bundle data with the functions that work on it.",
+  "example": "A BankAccount class keeps a balance and offers deposit and withdraw.",
+  "useCase": "Modelling things with state and behaviour.",
+  "points": [
+   "self refers to the instance",
+   "Prefer composition over deep inheritance",
+   "dataclass removes boilerplate"
+  ],
+  "pros": [
+   "Organised code",
+   "Easy reuse"
+  ],
+  "cons": [
+   "Easy to over-design"
+  ],
+  "related": [
+   "dataclasses",
+   "Protocols",
+   "SOLID"
+  ]
+ },
+ {
+  "id": "python-5",
+  "title": "Virtual Environments and pip",
+  "explanation": "A virtual environment gives each project its own packages so versions do not clash.",
+  "example": "One project uses Django 4 and another Django 5 on the same laptop.",
+  "useCase": "Reliable project setup.",
+  "points": [
+   "Create with python -m venv .venv",
+   "Record versions in requirements or a lock file",
+   "Do not commit the environment folder"
+  ],
+  "pros": [
+   "Reproducible installs",
+   "No system pollution"
+  ],
+  "cons": [
+   "One more step to remember"
+  ],
+  "related": [
+   "uv",
+   "Poetry",
+   "requirements.txt"
+  ]
+ },
+ {
+  "id": "python-6",
+  "title": "Error Handling",
+  "explanation": "Exceptions report problems, and try blocks let you handle them where it makes sense.",
+  "example": "A program shows \"file not found\" and asks again instead of crashing.",
+  "useCase": "Building robust programs.",
+  "points": [
+   "Catch specific exceptions",
+   "Use finally or with for clean-up",
+   "Do not silently ignore errors"
+  ],
+  "pros": [
+   "Separates normal flow from failures",
+   "Gives useful tracebacks"
+  ],
+  "cons": [
+   "Broad except clauses hide bugs"
+  ],
+  "related": [
+   "Logging",
+   "Context Managers",
+   "Custom Exceptions"
+  ]
+ },
+ {
+  "id": "python-7",
+  "title": "Async Programming",
+  "explanation": "asyncio lets one thread handle many waiting tasks by switching between them at await points.",
+  "example": "A service fetches 100 web pages at once instead of one by one.",
+  "useCase": "Network-heavy services and clients.",
+  "points": [
+   "async defines a coroutine",
+   "Use asyncio.gather or TaskGroup to run tasks together",
+   "Blocking calls stall the whole loop"
+  ],
+  "pros": [
+   "High concurrency with low overhead"
+  ],
+  "cons": [
+   "Does not speed up CPU work",
+   "Needs async-compatible libraries"
+  ],
+  "related": [
+   "FastAPI",
+   "Threads",
+   "Multiprocessing"
+  ]
+ },
+ {
+  "id": "python-8",
+  "title": "FastAPI",
+  "explanation": "FastAPI is a Python framework for building APIs that validates data using type hints.",
+  "example": "An endpoint rejects a negative price before your code runs.",
+  "useCase": "REST backends and model serving.",
+  "points": [
+   "Pydantic validates input",
+   "Interactive docs are generated",
+   "Supports async handlers"
+  ],
+  "pros": [
+   "Fast to write",
+   "Automatic documentation"
+  ],
+  "cons": [
+   "Smaller built-in feature set than Django"
+  ],
+  "related": [
+   "Pydantic",
+   "Uvicorn",
+   "Django"
+  ]
+ },
+ {
+  "id": "python-9",
+  "title": "Testing with pytest",
+  "explanation": "Automated tests check that code still behaves as expected after changes.",
+  "example": "A test confirms a discount function never returns a negative total.",
+  "useCase": "Preventing regressions.",
+  "points": [
+   "Test functions start with test_",
+   "Fixtures share setup",
+   "Test behaviour rather than internals"
+  ],
+  "pros": [
+   "Safer refactoring",
+   "Catches bugs early"
+  ],
+  "cons": [
+   "Tests also need maintenance"
+  ],
+  "related": [
+   "unittest",
+   "Mocking",
+   "CI"
+  ]
+ },
+ {
+  "id": "python-10",
+  "title": "REST API Design",
+  "explanation": "A REST API exposes resources through URLs and uses HTTP methods and status codes consistently.",
+  "example": "GET /orders/42 reads an order and DELETE /orders/42 removes it.",
+  "useCase": "Communication between apps and services.",
+  "points": [
+   "Use nouns in paths",
+   "Return meaningful status codes",
+   "Paginate long lists",
+   "Authenticate and validate every request"
+  ],
+  "pros": [
+   "Simple and widely understood",
+   "Works with caching"
+  ],
+  "cons": [
+   "Can over- or under-fetch data"
+  ],
+  "related": [
+   "HTTP",
+   "OpenAPI",
+   "GraphQL"
+  ]
+ }
+]

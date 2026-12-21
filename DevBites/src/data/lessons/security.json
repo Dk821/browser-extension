@@ -1,0 +1,235 @@
+[
+ {
+  "id": "security-1",
+  "title": "CIA Triad",
+  "explanation": "Security protects confidentiality, integrity and availability.",
+  "example": "A hospital keeps records private, accurate and reachable.",
+  "useCase": "Thinking clearly about risks.",
+  "points": [
+   "Confidentiality limits who can read",
+   "Integrity stops unauthorised change",
+   "Availability keeps systems usable"
+  ],
+  "pros": [
+   "Simple checklist for design"
+  ],
+  "cons": [
+   "Goals can conflict"
+  ],
+  "related": [
+   "Threat Modelling",
+   "Risk",
+   "Defence in Depth"
+  ]
+ },
+ {
+  "id": "security-2",
+  "title": "Authentication and Authorisation",
+  "explanation": "Authentication proves who you are; authorisation decides what you may do.",
+  "example": "You sign in, but only admins see the delete button and the server enforces it.",
+  "useCase": "Every application with users.",
+  "points": [
+   "Check permissions on the server",
+   "Default to deny",
+   "Use proven libraries or providers"
+  ],
+  "pros": [
+   "Protects data and actions"
+  ],
+  "cons": [
+   "Easy to miss a check"
+  ],
+  "related": [
+   "RBAC",
+   "OAuth 2.0",
+   "OpenID Connect"
+  ]
+ },
+ {
+  "id": "security-3",
+  "title": "Password Storage",
+  "explanation": "Passwords are stored as slow salted hashes, never as plain text.",
+  "example": "A leaked database does not directly reveal anyone's password.",
+  "useCase": "Any login system.",
+  "points": [
+   "Use Argon2id, bcrypt or scrypt",
+   "Each password gets its own salt",
+   "Offer MFA and passkeys"
+  ],
+  "pros": [
+   "Limits damage from leaks"
+  ],
+  "cons": [
+   "Weak passwords can still be guessed"
+  ],
+  "related": [
+   "Hashing",
+   "MFA",
+   "Passkeys"
+  ]
+ },
+ {
+  "id": "security-4",
+  "title": "Encryption",
+  "explanation": "Encryption makes data unreadable without the key.",
+  "example": "HTTPS protects a password travelling over public Wi-Fi.",
+  "useCase": "Data in transit and at rest.",
+  "points": [
+   "Symmetric uses one key",
+   "Asymmetric uses a public and private pair",
+   "Do not invent your own cipher"
+  ],
+  "pros": [
+   "Protects confidentiality"
+  ],
+  "cons": [
+   "Lost keys mean lost data"
+  ],
+  "related": [
+   "TLS",
+   "AES",
+   "Key Management"
+  ]
+ },
+ {
+  "id": "security-5",
+  "title": "HTTPS and TLS",
+  "explanation": "TLS encrypts web traffic and uses certificates to confirm the server's identity.",
+  "example": "The browser warns when a certificate does not match the site.",
+  "useCase": "All websites and APIs.",
+  "points": [
+   "Redirect HTTP to HTTPS",
+   "Renew certificates automatically",
+   "HSTS forces secure connections"
+  ],
+  "pros": [
+   "Privacy and integrity",
+   "Free certificates exist"
+  ],
+  "cons": [
+   "Does not make the site itself trustworthy"
+  ],
+  "related": [
+   "Certificates",
+   "HSTS",
+   "mTLS"
+  ]
+ },
+ {
+  "id": "security-6",
+  "title": "Cross-Site Scripting",
+  "explanation": "XSS happens when an attacker's script runs in another user's page.",
+  "example": "A comment containing a script is shown as harmless text instead of running.",
+  "useCase": "Any site that displays user content.",
+  "points": [
+   "Escape output",
+   "Use textContent instead of innerHTML",
+   "Add a Content Security Policy"
+  ],
+  "pros": [
+   "Well-understood defences"
+  ],
+  "cons": [
+   "One unsafe spot is enough"
+  ],
+  "related": [
+   "CSP",
+   "Sanitisation",
+   "OWASP"
+  ]
+ },
+ {
+  "id": "security-7",
+  "title": "Cross-Site Request Forgery",
+  "explanation": "CSRF tricks a signed-in browser into sending an unwanted request.",
+  "example": "A malicious page tries to submit a money transfer form for you.",
+  "useCase": "Cookie-based web apps.",
+  "points": [
+   "Use SameSite cookies",
+   "Require CSRF tokens",
+   "Never change data with GET"
+  ],
+  "pros": [
+   "Simple built-in protections"
+  ],
+  "cons": [
+   "XSS can defeat them"
+  ],
+  "related": [
+   "Cookies",
+   "CORS",
+   "SameSite"
+  ]
+ },
+ {
+  "id": "security-8",
+  "title": "OWASP Top 10",
+  "explanation": "The OWASP Top 10 is a widely used list of the most serious web application risks.",
+  "example": "A team reviews new features against broken access control and injection.",
+  "useCase": "Security reviews and training.",
+  "points": [
+   "Broken access control is a leading risk",
+   "Keep dependencies updated",
+   "Log security events"
+  ],
+  "pros": [
+   "Shared vocabulary",
+   "Practical starting point"
+  ],
+  "cons": [
+   "Not a complete standard"
+  ],
+  "related": [
+   "Injection",
+   "ASVS",
+   "Penetration Testing"
+  ]
+ },
+ {
+  "id": "security-9",
+  "title": "Phishing and Social Engineering",
+  "explanation": "Attackers often trick people rather than break software.",
+  "example": "A fake \"urgent password reset\" email leads to a copied login page.",
+  "useCase": "Protecting yourself and your team.",
+  "points": [
+   "Check the real address",
+   "Be wary of urgency",
+   "Passkeys resist phishing",
+   "Report suspicious messages"
+  ],
+  "pros": [
+   "Awareness is cheap and effective"
+  ],
+  "cons": [
+   "Anyone can be fooled"
+  ],
+  "related": [
+   "MFA",
+   "Email Security",
+   "Passkeys"
+  ]
+ },
+ {
+  "id": "security-10",
+  "title": "Dependency and Supply Chain Security",
+  "explanation": "Your app includes other people's code, so a bad package can compromise it.",
+  "example": "A lock file and automated alerts reveal a vulnerable library.",
+  "useCase": "Every project with third-party packages.",
+  "points": [
+   "Pin versions",
+   "Review new dependencies",
+   "Watch for look-alike names"
+  ],
+  "pros": [
+   "Lower risk of hidden threats"
+  ],
+  "cons": [
+   "Updates need testing"
+  ],
+  "related": [
+   "SBOM",
+   "Dependabot",
+   "Signing"
+  ]
+ }
+]

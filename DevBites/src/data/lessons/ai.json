@@ -1,0 +1,253 @@
+[
+ {
+  "id": "ai-1",
+  "title": "Machine Learning",
+  "explanation": "Machine learning lets a program learn patterns from data instead of following rules written by hand.",
+  "example": "An email service learns to spot spam from millions of labelled messages.",
+  "useCase": "Predictions, classification and recommendations.",
+  "points": [
+   "Supervised learning uses labelled data",
+   "Unsupervised learning finds structure",
+   "Test on data the model has not seen"
+  ],
+  "pros": [
+   "Handles problems too complex for rules",
+   "Improves with good data"
+  ],
+  "cons": [
+   "Needs quality data",
+   "Can repeat bias found in the data"
+  ],
+  "related": [
+   "Deep Learning",
+   "scikit-learn",
+   "Data Science"
+  ]
+ },
+ {
+  "id": "ai-2",
+  "title": "Neural Networks",
+  "explanation": "A neural network is layers of simple connected units whose weights are adjusted until the output is useful.",
+  "example": "A network learns to read handwritten digits by seeing many examples.",
+  "useCase": "Image, speech and language tasks.",
+  "points": [
+   "Training uses backpropagation",
+   "Activation functions add non-linearity",
+   "More layers is called deep learning"
+  ],
+  "pros": [
+   "Very powerful pattern finding",
+   "Learns features by itself"
+  ],
+  "cons": [
+   "Needs lots of compute",
+   "Hard to explain decisions"
+  ],
+  "related": [
+   "Transformers",
+   "PyTorch",
+   "GPUs"
+  ]
+ },
+ {
+  "id": "ai-3",
+  "title": "Large Language Models",
+  "explanation": "A large language model predicts the next piece of text and, trained on huge amounts of writing, can answer, summarise and code.",
+  "example": "A support assistant drafts replies that an agent reviews before sending.",
+  "useCase": "Chat, writing help and code assistance.",
+  "points": [
+   "Text is split into tokens",
+   "The context window limits how much it can read",
+   "It can state false things confidently"
+  ],
+  "pros": [
+   "Flexible through plain language",
+   "No training needed to start"
+  ],
+  "cons": [
+   "Can be wrong",
+   "Usage costs grow with tokens"
+  ],
+  "related": [
+   "Transformers",
+   "Prompt Engineering",
+   "RAG"
+  ]
+ },
+ {
+  "id": "ai-4",
+  "title": "Transformers",
+  "explanation": "The transformer is the model design behind modern language AI; attention lets each word look at the other words that matter.",
+  "example": "In \"the trophy did not fit in the bag because it was big\", attention links \"it\" to the trophy.",
+  "useCase": "Translation, chat, code and vision models.",
+  "points": [
+   "Self-attention weighs relationships",
+   "Processes tokens in parallel",
+   "Position information keeps word order"
+  ],
+  "pros": [
+   "Handles long context well",
+   "Trains efficiently on GPUs"
+  ],
+  "cons": [
+   "Memory grows with context length",
+   "Training is expensive"
+  ],
+  "related": [
+   "Attention",
+   "LLMs",
+   "Embeddings"
+  ]
+ },
+ {
+  "id": "ai-5",
+  "title": "Prompt Engineering",
+  "explanation": "Prompt engineering is writing clear instructions and context so a model gives the answer you need.",
+  "example": "Asking for \"three bullet points for a new developer, with one example\" beats \"explain caching\".",
+  "useCase": "Getting reliable results from AI tools.",
+  "points": [
+   "State the goal and audience",
+   "Give examples of good output",
+   "Ask for a set format when code will read it"
+  ],
+  "pros": [
+   "Cheap and immediate",
+   "No model training"
+  ],
+  "cons": [
+   "Results vary between models",
+   "Needs testing"
+  ],
+  "related": [
+   "LLMs",
+   "Structured Output",
+   "Evaluation"
+  ]
+ },
+ {
+  "id": "ai-6",
+  "title": "Embeddings and Vector Databases",
+  "explanation": "An embedding turns text into a list of numbers so that similar meanings sit close together, and a vector database searches them quickly.",
+  "example": "Searching \"reset my login\" finds an article titled \"Password recovery\".",
+  "useCase": "Semantic search and recommendations.",
+  "points": [
+   "Compare vectors with cosine similarity",
+   "Use the same embedding model for stored text and queries",
+   "Indexes trade a little accuracy for speed"
+  ],
+  "pros": [
+   "Searches by meaning",
+   "Works across wording"
+  ],
+  "cons": [
+   "Results are hard to explain",
+   "Re-embedding is needed when the model changes"
+  ],
+  "related": [
+   "pgvector",
+   "FAISS",
+   "RAG"
+  ]
+ },
+ {
+  "id": "ai-7",
+  "title": "Retrieval-Augmented Generation",
+  "explanation": "RAG first finds relevant documents and then gives them to the model so its answer is based on them.",
+  "example": "An HR bot answers leave questions from the company handbook and cites the page.",
+  "useCase": "Question answering over private or changing data.",
+  "points": [
+   "Split documents into useful chunks",
+   "Retrieve, then generate",
+   "Show sources so users can check"
+  ],
+  "pros": [
+   "Up-to-date answers",
+   "No retraining"
+  ],
+  "cons": [
+   "Bad retrieval gives bad answers",
+   "More moving parts"
+  ],
+  "related": [
+   "Vector Database",
+   "Embeddings",
+   "LangChain"
+  ]
+ },
+ {
+  "id": "ai-8",
+  "title": "AI Agents and Tool Use",
+  "explanation": "An agent is a model that can choose actions, call tools and use the results until a task is done.",
+  "example": "An assistant checks a calendar, proposes a time and drafts the invitation.",
+  "useCase": "Automating multi-step tasks.",
+  "points": [
+   "Tools are described to the model",
+   "Limit what an agent may do",
+   "Keep a human approval for risky actions"
+  ],
+  "pros": [
+   "Handles varied tasks",
+   "Connects AI to real systems"
+  ],
+  "cons": [
+   "Can take wrong actions",
+   "Harder to test and more costly"
+  ],
+  "related": [
+   "Function Calling",
+   "MCP",
+   "Orchestration"
+  ]
+ },
+ {
+  "id": "ai-9",
+  "title": "Fine-Tuning",
+  "explanation": "Fine-tuning continues training an existing model on your examples so it learns a style or a narrow task.",
+  "example": "A company tunes a model to label support tickets the way its team does.",
+  "useCase": "Consistent behaviour on a repeated task.",
+  "points": [
+   "Try better prompts and RAG first",
+   "Quality of examples matters most",
+   "Keep a separate test set"
+  ],
+  "pros": [
+   "Shorter prompts",
+   "More consistent output"
+  ],
+  "cons": [
+   "Costs time and money",
+   "Does not keep facts current"
+  ],
+  "related": [
+   "LoRA",
+   "RAG",
+   "Evaluation"
+  ]
+ },
+ {
+  "id": "ai-10",
+  "title": "Responsible AI",
+  "explanation": "Responsible AI means building systems that are fair, private, safe and honest about their limits.",
+  "example": "A hiring tool is checked for unfair results across groups and a person makes the final decision.",
+  "useCase": "Any product where AI affects people.",
+  "points": [
+   "Measure bias",
+   "Protect personal data",
+   "Tell users when AI is involved",
+   "Watch for prompt injection"
+  ],
+  "pros": [
+   "Builds trust",
+   "Reduces legal and safety risk"
+  ],
+  "cons": [
+   "Takes extra testing",
+   "Some trade-offs have no perfect answer"
+  ],
+  "related": [
+   "Guardrails",
+   "Evaluation",
+   "Privacy"
+  ]
+ }
+]

@@ -1,0 +1,237 @@
+[
+ {
+  "id": "databases-1",
+  "title": "Relational Databases",
+  "explanation": "A relational database stores data in tables with rows and columns, linked by keys.",
+  "example": "Orders refer to customers through a customer ID.",
+  "useCase": "Structured data that must stay consistent.",
+  "points": [
+   "A primary key identifies a row",
+   "A foreign key links tables",
+   "Constraints protect data"
+  ],
+  "pros": [
+   "Strong consistency",
+   "Powerful queries"
+  ],
+  "cons": [
+   "Schema changes need planning"
+  ],
+  "related": [
+   "PostgreSQL",
+   "MySQL",
+   "SQLite"
+  ]
+ },
+ {
+  "id": "databases-2",
+  "title": "SELECT and Filtering",
+  "explanation": "SELECT reads data, WHERE filters rows and ORDER BY sorts them.",
+  "example": "Find the ten newest orders over 100.",
+  "useCase": "Reports and application queries.",
+  "points": [
+   "Select only needed columns",
+   "Use LIMIT for large results",
+   "NULL is tested with IS NULL"
+  ],
+  "pros": [
+   "Declarative and readable"
+  ],
+  "cons": [
+   "Easy to fetch too much data"
+  ],
+  "related": [
+   "WHERE",
+   "Indexes",
+   "Pagination"
+  ]
+ },
+ {
+  "id": "databases-3",
+  "title": "SQL Joins",
+  "explanation": "A join combines rows from tables that are related.",
+  "example": "Show each order together with the customer name.",
+  "useCase": "Reading normalised data.",
+  "points": [
+   "INNER JOIN keeps matches only",
+   "LEFT JOIN keeps all left rows",
+   "Join on indexed keys"
+  ],
+  "pros": [
+   "Avoids duplicated storage"
+  ],
+  "cons": [
+   "Wrong conditions multiply rows"
+  ],
+  "related": [
+   "Foreign Keys",
+   "Normalisation",
+   "Query Planner"
+  ]
+ },
+ {
+  "id": "databases-4",
+  "title": "Grouping and Aggregation",
+  "explanation": "GROUP BY collects rows so functions like COUNT and SUM can summarise them.",
+  "example": "Total sales per month.",
+  "useCase": "Dashboards and analytics.",
+  "points": [
+   "WHERE filters before grouping",
+   "HAVING filters groups",
+   "Window functions summarise without collapsing rows"
+  ],
+  "pros": [
+   "Calculations close to the data"
+  ],
+  "cons": [
+   "Large scans can be slow"
+  ],
+  "related": [
+   "Window Functions",
+   "Materialised Views",
+   "OLAP"
+  ]
+ },
+ {
+  "id": "databases-5",
+  "title": "Indexes",
+  "explanation": "An index is a sorted lookup structure that helps the database find rows without reading everything.",
+  "example": "An index on email makes login lookups fast.",
+  "useCase": "Speeding up frequent queries.",
+  "points": [
+   "Index columns used to filter and join",
+   "Column order matters in combined indexes",
+   "Check the plan with EXPLAIN"
+  ],
+  "pros": [
+   "Much faster reads"
+  ],
+  "cons": [
+   "Slower writes and extra space"
+  ],
+  "related": [
+   "B-tree",
+   "EXPLAIN",
+   "Query Tuning"
+  ]
+ },
+ {
+  "id": "databases-6",
+  "title": "Transactions and ACID",
+  "explanation": "A transaction groups changes so that all succeed or none do.",
+  "example": "A bank transfer removes money from one account and adds it to another.",
+  "useCase": "Any multi-step change that must stay correct.",
+  "points": [
+   "Atomic, consistent, isolated, durable",
+   "Commit or roll back",
+   "Isolation levels trade safety for concurrency"
+  ],
+  "pros": [
+   "Reliable data"
+  ],
+  "cons": [
+   "Long transactions block others"
+  ],
+  "related": [
+   "Locks",
+   "MVCC",
+   "Deadlocks"
+  ]
+ },
+ {
+  "id": "databases-7",
+  "title": "Normalisation",
+  "explanation": "Normalisation organises tables so each fact is stored once.",
+  "example": "A customer's address lives in one place rather than on every order.",
+  "useCase": "Designing clean schemas.",
+  "points": [
+   "Removes update anomalies",
+   "Third normal form is a common target",
+   "Denormalise only when measured"
+  ],
+  "pros": [
+   "Consistent data",
+   "Less duplication"
+  ],
+  "cons": [
+   "More joins"
+  ],
+  "related": [
+   "Schema Design",
+   "Star Schema",
+   "Keys"
+  ]
+ },
+ {
+  "id": "databases-8",
+  "title": "SQL Injection Prevention",
+  "explanation": "SQL injection happens when user input becomes part of a query; parameters keep data and code apart.",
+  "example": "A login form cannot be tricked because the email is passed as a parameter.",
+  "useCase": "Every app that queries a database.",
+  "points": [
+   "Use parameterised queries",
+   "Never build SQL by joining strings",
+   "Give the app account limited rights"
+  ],
+  "pros": [
+   "Stops a serious attack",
+   "Parameters are easy to use"
+  ],
+  "cons": [
+   "Dynamic table names still need allow-lists"
+  ],
+  "related": [
+   "ORM",
+   "OWASP",
+   "Least Privilege"
+  ]
+ },
+ {
+  "id": "databases-9",
+  "title": "NoSQL Databases",
+  "explanation": "NoSQL covers document, key-value, column and graph stores designed for particular access patterns.",
+  "example": "A product catalogue stores each item as one flexible document.",
+  "useCase": "Flexible or very large workloads.",
+  "points": [
+   "Model data around queries",
+   "Consistency options vary",
+   "SQL is still often the right default"
+  ],
+  "pros": [
+   "Flexible schema",
+   "Scales horizontally"
+  ],
+  "cons": [
+   "Fewer joins and guarantees in some systems"
+  ],
+  "related": [
+   "MongoDB",
+   "Redis",
+   "Cassandra"
+  ]
+ },
+ {
+  "id": "databases-10",
+  "title": "Caching with Redis",
+  "explanation": "Redis keeps data in memory to answer repeated requests very quickly.",
+  "example": "The home page reuses a product list for one minute instead of querying again.",
+  "useCase": "Caching, sessions, queues and rate limits.",
+  "points": [
+   "Set expiry times",
+   "Plan how to invalidate",
+   "The app must work when the cache is empty"
+  ],
+  "pros": [
+   "Very low latency"
+  ],
+  "cons": [
+   "Stale data",
+   "Memory is costly"
+  ],
+  "related": [
+   "CDN",
+   "Memcached",
+   "Cache-aside"
+  ]
+ }
+]

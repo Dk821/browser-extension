@@ -1,0 +1,234 @@
+[
+ {
+  "id": "system-design-1",
+  "title": "Requirements and Estimation",
+  "explanation": "Design starts by asking what the system must do and how much load it will face.",
+  "example": "Before building a URL shortener you estimate reads per second and storage per year.",
+  "useCase": "Design interviews and real projects.",
+  "points": [
+   "Separate functional and non-functional needs",
+   "Estimate roughly",
+   "State assumptions"
+  ],
+  "pros": [
+   "Avoids building the wrong thing"
+  ],
+  "cons": [
+   "Estimates can be far off"
+  ],
+  "related": [
+   "Capacity Planning",
+   "SLA",
+   "Trade-offs"
+  ]
+ },
+ {
+  "id": "system-design-2",
+  "title": "Scaling Up and Scaling Out",
+  "explanation": "Scaling up means a bigger machine; scaling out means more machines.",
+  "example": "A service adds five small servers behind a load balancer.",
+  "useCase": "Handling growth.",
+  "points": [
+   "Stateless services scale out easily",
+   "Databases are usually harder",
+   "Measure the bottleneck first"
+  ],
+  "pros": [
+   "Scaling out improves availability"
+  ],
+  "cons": [
+   "More machines add complexity"
+  ],
+  "related": [
+   "Load Balancer",
+   "Auto Scaling",
+   "Sharding"
+  ]
+ },
+ {
+  "id": "system-design-3",
+  "title": "Load Balancers",
+  "explanation": "A load balancer shares requests between healthy servers.",
+  "example": "When one server fails, users are routed to the others.",
+  "useCase": "Any service with more than one server.",
+  "points": [
+   "Round robin and least connections are common",
+   "Layer 7 can route by URL",
+   "Avoid a single balancer as a weak point"
+  ],
+  "pros": [
+   "Availability and scale"
+  ],
+  "cons": [
+   "Extra hop and configuration"
+  ],
+  "related": [
+   "Reverse Proxy",
+   "Health Checks",
+   "Nginx"
+  ]
+ },
+ {
+  "id": "system-design-4",
+  "title": "Caching Strategies",
+  "explanation": "Caching keeps copies of data closer to where it is needed.",
+  "example": "A news home page is served from cache to thousands of readers.",
+  "useCase": "Reducing latency and database load.",
+  "points": [
+   "Cache-aside loads on a miss",
+   "TTL limits staleness",
+   "Protect against many misses at once"
+  ],
+  "pros": [
+   "Big speed gains"
+  ],
+  "cons": [
+   "Invalidation is difficult"
+  ],
+  "related": [
+   "Redis",
+   "CDN",
+   "TTL"
+  ]
+ },
+ {
+  "id": "system-design-5",
+  "title": "Content Delivery Networks",
+  "explanation": "A CDN serves files from locations near the user.",
+  "example": "A viewer in India loads video from a nearby edge server.",
+  "useCase": "Static assets and media.",
+  "points": [
+   "Set cache headers",
+   "Version file names",
+   "Edge can also filter attacks"
+  ],
+  "pros": [
+   "Lower latency",
+   "Less origin traffic"
+  ],
+  "cons": [
+   "Old files may linger"
+  ],
+  "related": [
+   "CloudFront",
+   "Cloudflare",
+   "Edge Computing"
+  ]
+ },
+ {
+  "id": "system-design-6",
+  "title": "Database Replication and Sharding",
+  "explanation": "Replication copies data for availability and reads; sharding splits data to spread writes.",
+  "example": "Users are divided across four databases by user ID.",
+  "useCase": "Data too large or busy for one server.",
+  "points": [
+   "Replicas may lag",
+   "Choose the shard key carefully",
+   "Try indexes and caching first"
+  ],
+  "pros": [
+   "Scales data and improves resilience"
+  ],
+  "cons": [
+   "Cross-shard queries are painful"
+  ],
+  "related": [
+   "Leader Election",
+   "Consistent Hashing",
+   "Partitioning"
+  ]
+ },
+ {
+  "id": "system-design-7",
+  "title": "CAP Theorem",
+  "explanation": "When a network partition happens, a distributed system must choose between consistency and availability.",
+  "example": "A bank rejects a request rather than risk showing a wrong balance.",
+  "useCase": "Choosing distributed databases.",
+  "points": [
+   "Partitions will happen",
+   "Eventual consistency converges later",
+   "Choices can differ per operation"
+  ],
+  "pros": [
+   "Clarifies trade-offs"
+  ],
+  "cons": [
+   "Often oversimplified"
+  ],
+  "related": [
+   "PACELC",
+   "Eventual Consistency",
+   "Quorum"
+  ]
+ },
+ {
+  "id": "system-design-8",
+  "title": "Message Queues",
+  "explanation": "A queue holds work so one service can hand it to another without waiting.",
+  "example": "An order is accepted immediately and the invoice is created in the background.",
+  "useCase": "Background jobs and spike absorption.",
+  "points": [
+   "Consumers should be idempotent",
+   "Use a dead-letter queue",
+   "Ordering is not always guaranteed"
+  ],
+  "pros": [
+   "Decouples services",
+   "Smooths load"
+  ],
+  "cons": [
+   "Harder to trace and debug"
+  ],
+  "related": [
+   "Kafka",
+   "RabbitMQ",
+   "SQS"
+  ]
+ },
+ {
+  "id": "system-design-9",
+  "title": "Microservices",
+  "explanation": "Microservices split an application into small services that deploy independently.",
+  "example": "Payments and search are owned by different teams.",
+  "useCase": "Large systems with several teams.",
+  "points": [
+   "Each service owns its data",
+   "Design for network failure",
+   "Start with a modular monolith"
+  ],
+  "pros": [
+   "Independent scaling and releases"
+  ],
+  "cons": [
+   "Operational and testing complexity"
+  ],
+  "related": [
+   "API Gateway",
+   "Service Mesh",
+   "Monolith"
+  ]
+ },
+ {
+  "id": "system-design-10",
+  "title": "Rate Limiting and Resilience",
+  "explanation": "Rate limits, timeouts and retries keep one problem from taking down the whole system.",
+  "example": "An API allows 100 requests a minute per user and returns 429 above that.",
+  "useCase": "Public APIs and service calls.",
+  "points": [
+   "Set timeouts everywhere",
+   "Retry with backoff and jitter",
+   "Circuit breakers stop calling a failing service"
+  ],
+  "pros": [
+   "Protects stability and fairness"
+  ],
+  "cons": [
+   "Wrong limits block real users"
+  ],
+  "related": [
+   "Token Bucket",
+   "Circuit Breaker",
+   "Backpressure"
+  ]
+ }
+]

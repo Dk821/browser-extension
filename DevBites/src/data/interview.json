@@ -1,0 +1,184 @@
+[
+ {
+  "id": "aws",
+  "name": "AWS",
+  "questions": [
+   {
+    "q": "What is the difference between a security group and a network ACL?",
+    "a": "A security group is a stateful firewall on a resource with allow rules only. A network ACL is stateless, applies to a subnet and supports allow and deny rules."
+   },
+   {
+    "q": "When would you choose Lambda over EC2?",
+    "a": "For short, event-driven or spiky work where you do not want to manage servers. EC2 suits long-running processes or when you need control of the operating system."
+   },
+   {
+    "q": "How do you make an application highly available on AWS?",
+    "a": "Run across several availability zones behind a load balancer with auto scaling, use Multi-AZ data stores and health checks, and test recovery."
+   },
+   {
+    "q": "What is an IAM role and why use it?",
+    "a": "A set of permissions assumed temporarily by a service or user. It avoids long-lived access keys."
+   },
+   {
+    "q": "How can you reduce AWS costs?",
+    "a": "Right-size resources, shut down idle ones, use savings plans or spot instances, apply S3 lifecycle rules and set budgets and alerts."
+   }
+  ]
+ },
+ {
+  "id": "python",
+  "name": "Python",
+  "questions": [
+   {
+    "q": "What is the difference between a list and a tuple?",
+    "a": "Lists are mutable; tuples are immutable and can be hashable, so they can be dictionary keys."
+   },
+   {
+    "q": "What is the GIL?",
+    "a": "The global interpreter lock in standard CPython lets one thread run Python bytecode at a time. Use multiprocessing for CPU work; threads or asyncio suit I/O. Newer versions offer optional free-threaded builds."
+   },
+   {
+    "q": "What is a generator?",
+    "a": "A function using yield that produces values one at a time, saving memory."
+   },
+   {
+    "q": "How do decorators work?",
+    "a": "A decorator is a callable that takes a function and returns a replacement, usually a wrapper that adds behaviour."
+   },
+   {
+    "q": "Why avoid a mutable default argument?",
+    "a": "The default is created once when the function is defined, so changes persist between calls. Use None and create it inside."
+   }
+  ]
+ },
+ {
+  "id": "javascript",
+  "name": "JavaScript",
+  "questions": [
+   {
+    "q": "What is the difference between == and ===?",
+    "a": "== converts types before comparing; === compares type and value without conversion."
+   },
+   {
+    "q": "Explain closures.",
+    "a": "A function keeps access to variables from the scope where it was created, even after that scope has returned."
+   },
+   {
+    "q": "What is the event loop?",
+    "a": "It runs queued callbacks when the call stack is empty, processing all microtasks before the next task."
+   },
+   {
+    "q": "How does this work?",
+    "a": "It depends on how a function is called: as a method, with call/apply/bind, with new, or plainly. Arrow functions take this from the surrounding scope."
+   },
+   {
+    "q": "What is event delegation?",
+    "a": "Handling events on a parent element using bubbling, so many or newly added children need no separate listeners."
+   }
+  ]
+ },
+ {
+  "id": "react",
+  "name": "React",
+  "questions": [
+   {
+    "q": "What is the difference between props and state?",
+    "a": "Props are passed in by the parent and read-only; state is owned by the component and updating it re-renders."
+   },
+   {
+    "q": "Why do lists need keys?",
+    "a": "Keys give items a stable identity so React updates, moves or removes the correct elements."
+   },
+   {
+    "q": "When should you use useEffect?",
+    "a": "To synchronise with external systems such as network subscriptions or timers, not to compute values during rendering."
+   },
+   {
+    "q": "What is the virtual DOM?",
+    "a": "An in-memory description of the UI that React compares between renders to apply minimal real DOM changes."
+   },
+   {
+    "q": "How do you prevent unnecessary re-renders?",
+    "a": "Profile first, keep state local, split components and use memo, useMemo or useCallback where they help."
+   }
+  ]
+ },
+ {
+  "id": "sql",
+  "name": "SQL",
+  "questions": [
+   {
+    "q": "What is the difference between WHERE and HAVING?",
+    "a": "WHERE filters rows before grouping; HAVING filters groups after aggregation."
+   },
+   {
+    "q": "Explain INNER JOIN and LEFT JOIN.",
+    "a": "INNER JOIN returns matching rows only; LEFT JOIN returns every left row, with NULLs where there is no match."
+   },
+   {
+    "q": "What does an index do and what does it cost?",
+    "a": "It speeds lookups and sorting but uses space and slows inserts and updates."
+   },
+   {
+    "q": "What are ACID properties?",
+    "a": "Atomicity, consistency, isolation and durability: the guarantees of a reliable transaction."
+   },
+   {
+    "q": "How do you find the second highest salary?",
+    "a": "SELECT DISTINCT salary FROM employees ORDER BY salary DESC LIMIT 1 OFFSET 1, or use DENSE_RANK and keep rank 2."
+   }
+  ]
+ },
+ {
+  "id": "devops",
+  "name": "DevOps",
+  "questions": [
+   {
+    "q": "What is the difference between continuous delivery and continuous deployment?",
+    "a": "Delivery keeps releases ready and a person approves production; deployment releases automatically after checks pass."
+   },
+   {
+    "q": "What is infrastructure as code?",
+    "a": "Defining infrastructure in version-controlled files so it is repeatable and reviewable."
+   },
+   {
+    "q": "How would you roll back a bad release?",
+    "a": "Redeploy the last good artifact or switch traffic back, while keeping database changes backward compatible."
+   },
+   {
+    "q": "What is the difference between a container and a virtual machine?",
+    "a": "Containers share the host kernel and are lightweight; virtual machines run their own operating system and isolate more strongly."
+   },
+   {
+    "q": "How do you monitor a production service?",
+    "a": "Track latency, traffic, errors and saturation, collect logs and traces, and alert on user impact."
+   }
+  ]
+ },
+ {
+  "id": "ai",
+  "name": "AI and GenAI",
+  "questions": [
+   {
+    "q": "What is the difference between supervised and unsupervised learning?",
+    "a": "Supervised learning learns from labelled examples; unsupervised learning finds structure in unlabelled data."
+   },
+   {
+    "q": "What is overfitting?",
+    "a": "A model memorises training data and performs poorly on new data. Use more data, regularisation and validation."
+   },
+   {
+    "q": "When would you use RAG instead of fine-tuning?",
+    "a": "RAG when answers need current or private facts with sources; fine-tuning when you need consistent style or behaviour."
+   },
+   {
+    "q": "What is a token and a context window?",
+    "a": "A token is a chunk of text the model processes; the context window is the maximum number it can consider at once."
+   },
+   {
+    "q": "How do you reduce hallucinations?",
+    "a": "Ground answers in retrieved sources, ask the model to admit uncertainty, validate outputs and evaluate regularly."
+   }
+  ]
+ }
+]

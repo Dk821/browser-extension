@@ -1,0 +1,42 @@
+[
+ {
+  "id": "aws",
+  "name": "AWS and Cloud Computing"
+ },
+ {
+  "id": "ai",
+  "name": "Artificial Intelligence and GenAI"
+ },
+ {
+  "id": "python",
+  "name": "Python and Backend Development"
+ },
+ {
+  "id": "javascript",
+  "name": "JavaScript and Frontend"
+ },
+ {
+  "id": "react",
+  "name": "React and Modern Web"
+ },
+ {
+  "id": "devops",
+  "name": "DevOps and CI/CD"
+ },
+ {
+  "id": "docker",
+  "name": "Docker and Kubernetes"
+ },
+ {
+  "id": "databases",
+  "name": "SQL and Databases"
+ },
+ {
+  "id": "security",
+  "name": "Cybersecurity"
+ },
+ {
+  "id": "system-design",
+  "name": "System Design and Architecture"
+ }
+]

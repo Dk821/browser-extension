@@ -1,0 +1,241 @@
+[
+ {
+  "id": "javascript-1",
+  "title": "let, const and Scope",
+  "explanation": "let and const create block-scoped variables; const cannot be reassigned.",
+  "example": "A loop using let gives each click handler its own index.",
+  "useCase": "Writing predictable code.",
+  "points": [
+   "Prefer const by default",
+   "const objects can still be changed inside",
+   "var is function-scoped and hoisted"
+  ],
+  "pros": [
+   "Fewer accidental overwrites",
+   "Clear intent"
+  ],
+  "cons": [
+   "Old code with var behaves differently"
+  ],
+  "related": [
+   "Hoisting",
+   "Temporal Dead Zone",
+   "Strict Mode"
+  ]
+ },
+ {
+  "id": "javascript-2",
+  "title": "Closures",
+  "explanation": "A closure is a function that remembers the variables around it even after the outer function has finished.",
+  "example": "A counter function keeps its count private.",
+  "useCase": "Private state, callbacks and factories.",
+  "points": [
+   "Created whenever a function uses outer variables",
+   "The variables stay alive as long as the function does"
+  ],
+  "pros": [
+   "Data privacy",
+   "Flexible callbacks"
+  ],
+  "cons": [
+   "Can keep memory alive unintentionally"
+  ],
+  "related": [
+   "Scope",
+   "Higher-order Functions",
+   "Modules"
+  ]
+ },
+ {
+  "id": "javascript-3",
+  "title": "Promises and async/await",
+  "explanation": "A promise represents a result that arrives later, and await pauses an async function until it does.",
+  "example": "A page waits for user data, then shows the name.",
+  "useCase": "Network requests, timers and file access.",
+  "points": [
+   "Handle rejections with try and catch",
+   "Promise.all runs tasks together",
+   "await does not block the whole page"
+  ],
+  "pros": [
+   "Readable asynchronous code",
+   "Easy error flow"
+  ],
+  "cons": [
+   "Sequential awaits can be needlessly slow"
+  ],
+  "related": [
+   "Fetch API",
+   "Event Loop",
+   "Callbacks"
+  ]
+ },
+ {
+  "id": "javascript-4",
+  "title": "The Event Loop",
+  "explanation": "JavaScript runs one thing at a time and uses a queue to run callbacks when the current work is finished.",
+  "example": "A zero-millisecond timeout still runs after the current code.",
+  "useCase": "Understanding timing bugs and frozen pages.",
+  "points": [
+   "Microtasks such as promise callbacks run before timers",
+   "Long loops block rendering",
+   "Web Workers run heavy work elsewhere"
+  ],
+  "pros": [
+   "Simple concurrency model"
+  ],
+  "cons": [
+   "CPU-heavy code freezes the interface"
+  ],
+  "related": [
+   "Web Workers",
+   "Promises",
+   "Node.js"
+  ]
+ },
+ {
+  "id": "javascript-5",
+  "title": "DOM Manipulation",
+  "explanation": "The DOM is the page as a tree of objects that JavaScript can read and change.",
+  "example": "Clicking a button adds an item to a to-do list.",
+  "useCase": "Interactive web pages without frameworks.",
+  "points": [
+   "querySelector finds elements",
+   "textContent is safe for user text",
+   "Delegate events to a parent for many children"
+  ],
+  "pros": [
+   "No dependencies",
+   "Full control"
+  ],
+  "cons": [
+   "Manual updates get messy in large apps"
+  ],
+  "related": [
+   "Events",
+   "Web Components",
+   "Virtual DOM"
+  ]
+ },
+ {
+  "id": "javascript-6",
+  "title": "Array Methods",
+  "explanation": "map, filter and reduce transform lists without writing loops by hand.",
+  "example": "filter keeps only the unpaid invoices, and reduce adds their totals.",
+  "useCase": "Data shaping in the frontend and backend.",
+  "points": [
+   "map returns a new array",
+   "sort changes the original, toSorted does not",
+   "find returns the first match"
+  ],
+  "pros": [
+   "Short and expressive"
+  ],
+  "cons": [
+   "Long chains create extra arrays"
+  ],
+  "related": [
+   "Iterators",
+   "Spread Syntax",
+   "Functional Programming"
+  ]
+ },
+ {
+  "id": "javascript-7",
+  "title": "ES Modules",
+  "explanation": "Modules split code into files that export and import exactly what they need.",
+  "example": "A storage.js file exports save and load for the rest of the app.",
+  "useCase": "Organising any non-trivial project.",
+  "points": [
+   "Modules use strict mode",
+   "Each file has its own scope",
+   "import() loads code when needed"
+  ],
+  "pros": [
+   "Clear dependencies",
+   "Enables tree shaking"
+  ],
+  "cons": [
+   "Old scripts need conversion",
+   "Needs a server or extension context in browsers"
+  ],
+  "related": [
+   "Bundlers",
+   "Vite",
+   "CommonJS"
+  ]
+ },
+ {
+  "id": "javascript-8",
+  "title": "HTTP and the Fetch API",
+  "explanation": "fetch sends HTTP requests from JavaScript and returns a promise for the response.",
+  "example": "A weather widget loads a forecast as JSON.",
+  "useCase": "Talking to APIs.",
+  "points": [
+   "Check response.ok, since 404 does not reject",
+   "Use AbortSignal for timeouts",
+   "CORS rules limit cross-site requests"
+  ],
+  "pros": [
+   "Built into browsers",
+   "Promise-based"
+  ],
+  "cons": [
+   "No automatic retries",
+   "Errors need manual checks"
+  ],
+  "related": [
+   "CORS",
+   "REST",
+   "JSON"
+  ]
+ },
+ {
+  "id": "javascript-9",
+  "title": "CSS Flexbox and Grid",
+  "explanation": "Flexbox lays items out along one direction, while Grid handles rows and columns together.",
+  "example": "A navigation bar uses Flexbox and a photo gallery uses Grid.",
+  "useCase": "Responsive layouts.",
+  "points": [
+   "justify-content works on the main axis",
+   "fr units share free space",
+   "Media and container queries adapt layouts"
+  ],
+  "pros": [
+   "Little code for complex layouts"
+  ],
+  "cons": [
+   "Alignment properties take practice"
+  ],
+  "related": [
+   "Responsive Design",
+   "Container Queries",
+   "CSS Variables"
+  ]
+ },
+ {
+  "id": "javascript-10",
+  "title": "TypeScript",
+  "explanation": "TypeScript adds static types to JavaScript and compiles back to plain JavaScript.",
+  "example": "The editor warns that a user's age is text before the code runs.",
+  "useCase": "Larger codebases and teams.",
+  "points": [
+   "Types vanish at runtime",
+   "Inference reduces annotations",
+   "Validate external data separately"
+  ],
+  "pros": [
+   "Catches mistakes early",
+   "Better autocomplete"
+  ],
+  "cons": [
+   "Needs a build step",
+   "Complex types can confuse"
+  ],
+  "related": [
+   "JSDoc",
+   "Zod",
+   "JavaScript"
+  ]
+ }
+]

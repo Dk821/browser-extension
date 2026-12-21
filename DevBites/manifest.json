@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "DevBites – Daily Tech Learning",
+  "short_name": "DevBites",
+  "version": "1.0.0",
+  "description": "Short daily tech lessons, quizzes, flashcards, interview practice and an optional AI tutor. No tracking.",
+  "action": { "default_title": "DevBites", "default_popup": "popup.html", "default_icon": { "16": "assets/icons/icon16.png", "48": "assets/icons/icon48.png", "128": "assets/icons/icon128.png" } },
+  "icons": { "16": "assets/icons/icon16.png", "48": "assets/icons/icon48.png", "128": "assets/icons/icon128.png" },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "permissions": ["storage"],
+  "host_permissions": ["https://openrouter.ai/*"],
+  "optional_host_permissions": [
+    "https://huggingface.co/*",
+    "https://aws.amazon.com/*",
+    "https://dev.to/*",
+    "https://lobste.rs/*",
+    "https://www.bleepingcomputer.com/*"
+  ],
+  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'self'" }
+}
