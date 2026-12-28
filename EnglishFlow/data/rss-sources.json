@@ -1,0 +1,4 @@
+[
+  { "id": "ue-idioms", "publisher": "UsingEnglish", "name": "English Idioms", "category": "vocabulary", "url": "https://www.usingenglish.com/feeds/idioms_feed.xml", "page": "https://www.usingenglish.com/feeds/" },
+  { "id": "ue-phrasal", "publisher": "UsingEnglish", "name": "Phrasal Verbs", "category": "vocabulary", "url": "https://www.usingenglish.com/feeds/phrasalverbs_feed.xml", "page": "https://www.usingenglish.com/feeds/" }
+]

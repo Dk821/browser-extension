@@ -1,0 +1,61 @@
+[
+{"id":"morning-routine","category":"Daily life","title":"Planning the Day","situation":"Two flatmates talk over breakfast.",
+"lines":[["A","Good morning! Did you sleep well?","A friendly greeting and a question about last night."],["B","Not really. I stayed up late.","I went to bed very late, so my sleep was poor."],["A","Do you want some coffee?","Offering a drink."],["B","Yes, please. I need it.","Accepting politely."],["A","What are you up to today?","Asking about plans."],["B","I have to run a few errands.","I need to do small jobs, such as shopping or paying bills."],["A","Could you pick up some milk on the way?","Please buy milk while you are out."],["B","Sure, no problem.","Agreeing happily."]],
+"expressions":[["stay up late","not go to bed until late"],["run errands","do small necessary jobs"],["on the way","while going somewhere"]],
+"alternatives":["Did you sleep well? → “Like a baby.”","Do you want coffee? → “No, thanks. I'm fine.”","Could you pick up milk? → “Sorry, I won't have time.”"],
+"styles":[["What are your plans for today?","What are you up to?"],["Would you care for some coffee?","Coffee?"]]},
+
+{"id":"office-deadline","category":"Office communication","title":"Asking for More Time","situation":"An employee talks to a manager about a deadline.",
+"lines":[["A","Do you have a minute to talk about the report?","Are you free to discuss it briefly?"],["B","Of course. What's the matter?","Yes. What is the problem?"],["A","I'm afraid I need one more day to finish it.","I am sorry, but I cannot finish on time."],["B","What is causing the delay?","Why is it late?"],["A","I'm still waiting for the sales figures.","Someone else has not sent the numbers yet."],["B","All right. Can you send a draft today?","Send an unfinished version for now."],["A","Yes, I'll share it by five o'clock.","I will send it no later than 5."],["B","Great. Keep me posted.","Tell me about any changes."]],
+"expressions":[["Do you have a minute?","a polite way to start a talk"],["I'm afraid…","softens bad news"],["keep me posted","keep giving me updates"]],
+"alternatives":["Do you have a minute? → “Can it wait until after lunch?”","Can you send a draft? → “I can send the summary now.”"],
+"styles":[["Would it be possible to extend the deadline by one day?","Can I have one more day?"],["Please keep me informed.","Let me know how it goes."]]},
+
+{"id":"job-interview","category":"Job interviews","title":"The First Questions","situation":"A candidate answers opening interview questions.",
+"lines":[["A","Please tell me about yourself.","Introduce your background briefly."],["B","I recently finished a degree in commerce and did a six-month internship.","My study and work experience."],["A","Why would you like to work here?","What interests you about this company?"],["B","I admire your focus on training, and I want to grow with the team.","I like how you help staff learn."],["A","What is one of your strengths?","Name something you do well."],["B","I'm well organised. I plan my work and meet deadlines.","I keep things in order and finish on time."],["A","Do you have any questions for us?","Is there anything you want to know?"],["B","Yes. What does a typical day in this role look like?","What would I do every day?"]],
+"expressions":[["grow with the team","develop as the company develops"],["meet deadlines","finish on time"],["a typical day","a normal working day"]],
+"alternatives":["Strengths? → “I learn new tools quickly.”","Questions for us? → “What training do new staff receive?”"],
+"styles":[["Thank you for the opportunity to interview.","Thanks for seeing me."],["I would be delighted to contribute.","I'd love to help out."]]},
+
+{"id":"shopping-size","category":"Shopping","title":"Finding the Right Size","situation":"A customer is buying a shirt.",
+"lines":[["A","Can I help you find anything?","The assistant offers help."],["B","Yes, do you have this shirt in a medium?","Is there a medium size?"],["A","Let me check. Here you are.","I will look. Take this."],["B","Can I try it on?","May I wear it to test the fit?"],["A","Sure, the fitting rooms are over there.","The changing rooms are in that direction."],["B","It fits well. How much is it?","The size is right. What is the price?"],["A","It's on sale for eight hundred rupees.","The price is reduced."],["B","Great, I'll take it.","I will buy it."]],
+"expressions":[["try on","wear to check the fit"],["on sale","at a lower price"],["I'll take it","I will buy it"]],
+"alternatives":["Can I help you? → “No, thanks. I'm just looking.”","How much is it? → “Is there any discount?”"],
+"styles":[["Could you tell me whether this is available in medium?","Got this in medium?"],["I would like to purchase it.","I'll grab it."]]},
+
+{"id":"airport-checkin","category":"Travelling","title":"Checking In at the Airport","situation":"A passenger checks in for a flight.",
+"lines":[["A","May I see your ticket and ID, please?","Show your booking and identity card."],["B","Here you are.","Handing them over."],["A","Are you checking in any bags?","Do you have luggage for the hold?"],["B","Just this one suitcase.","Only one."],["A","Would you like a window or an aisle seat?","Beside the window or the walkway?"],["B","A window seat, if possible.","I prefer the window."],["A","Boarding starts at gate 12 at 3:40.","Go to gate 12 to get on the plane."],["B","Thank you. Is the flight on time?","Is it delayed?"]],
+"expressions":[["check in","register for a flight"],["aisle seat","a seat next to the walkway"],["on time","not delayed"]],
+"alternatives":["Any bags? → “No, only hand luggage.”","Window or aisle? → “Either is fine.”"],
+"styles":[["Would it be possible to have a window seat?","Window seat, please?"],["Could you confirm the departure time?","When do we leave?"]]},
+
+{"id":"phone-message","category":"Telephone conversations","title":"Leaving a Message","situation":"The person you call is not available.",
+"lines":[["A","Good afternoon, Bright Solutions. How may I help you?","A formal answer to a business call."],["B","Hello, may I speak to Mr Khan?","I want to talk to Mr Khan."],["A","I'm sorry, he's in a meeting.","He cannot talk now."],["B","Could I leave a message?","Can you pass on information?"],["A","Certainly. May I have your name?","Yes. Who are you?"],["B","It's Divya Nair. Please ask him to call me back.","I want him to return my call."],["A","Could you spell your surname, please?","Say the letters of your family name."],["B","N-A-I-R.","Spelling the name."]],
+"expressions":[["call back","return a phone call"],["leave a message","give information to pass on"],["put someone through","connect a caller"]],
+"alternatives":["May I speak to…? → “Hold on, I'll put you through.”","Can I take a message? → “No, thanks. I'll call later.”"],
+"styles":[["May I ask who is calling?","Who's this?"],["Could you hold for a moment?","Hang on a sec."]]},
+
+{"id":"new-neighbour","category":"Meeting new people","title":"Meeting a Neighbour","situation":"Someone introduces themselves to a new neighbour.",
+"lines":[["A","Hi, I don't think we've met. I'm Arjun.","A gentle way to introduce yourself."],["B","Nice to meet you, Arjun. I'm Sara.","Friendly reply with a name."],["A","Have you just moved in?","Did you arrive recently?"],["B","Yes, last weekend. We're still unpacking.","We have not taken everything out of the boxes."],["A","How are you finding the area?","Do you like it here?"],["B","It's quiet, which we love.","We enjoy the calm."],["A","If you need anything, just knock.","I am happy to help."],["B","That's very kind of you.","Thank you."]],
+"expressions":[["move in","start living somewhere"],["How are you finding…?","What is your opinion of…?"],["That's very kind of you","a warm thank you"]],
+"alternatives":["Nice to meet you. → “You too.”","How are you finding it? → “So far, so good.”"],
+"styles":[["It is a pleasure to meet you.","Nice to meet you."],["Please do not hesitate to ask.","Just shout if you need anything."]]},
+
+{"id":"weekend-plans","category":"Friends and family","title":"Making Weekend Plans","situation":"Two friends arrange to meet.",
+"lines":[["A","Are you free on Saturday?","Do you have time then?"],["B","I think so. Why?","Probably. What is your idea?"],["A","Fancy watching a film?","Would you like to see a film?"],["B","I'd love to, but I'm visiting my grandma in the morning.","I want to, but I am busy early."],["A","How about the evening show, then?","Suggesting a later time."],["B","That works for me.","That time is fine."],["A","Cool. I'll book the tickets.","I will reserve seats."],["B","Thanks! I'll get the snacks.","I will buy the food."]],
+"expressions":[["Fancy…?","Would you like…? (informal)"],["How about…?","makes a suggestion"],["That works for me","I agree to the plan"]],
+"alternatives":["Are you free? → “Sorry, I've got plans.”","Fancy a film? → “I'd rather eat out.”"],
+"styles":[["Would you be available on Saturday?","You free Saturday?"],["That would be convenient.","Works for me."]]},
+
+{"id":"meeting-disagree","category":"Professional communication","title":"Disagreeing Politely","situation":"Colleagues discuss a plan in a meeting.",
+"lines":[["A","I suggest we launch next week.","My idea is to release it then."],["B","I see your point, but testing isn't complete.","I understand, but there is a problem."],["A","Most of the features work.","Nearly everything is ready."],["B","True. My concern is the payment page.","I am worried about one part."],["A","What would you recommend?","What should we do?"],["B","Could we move the launch by three days?","A suggestion to delay a little."],["A","That sounds reasonable.","I think that is fair."],["B","Great, I'll update the team.","I will tell everyone."]],
+"expressions":[["I see your point, but…","polite disagreement"],["My concern is…","introduces a worry"],["That sounds reasonable","I accept that"]],
+"alternatives":["I suggest… → “I'm with you on that.”","What would you recommend? → “Let's test today and decide tomorrow.”"],
+"styles":[["I am afraid I have some reservations.","I'm not so sure."],["May I propose an alternative?","How about this instead?"]]},
+
+{"id":"faulty-product","category":"Customer service","title":"Returning a Faulty Item","situation":"A customer reports a broken product.",
+"lines":[["A","How can I help you today?","What do you need?"],["B","I bought this kettle last week, and it doesn't work.","It is broken."],["A","I'm sorry to hear that. Do you have the receipt?","Apology and a request for proof of purchase."],["B","Yes, here it is.","Showing it."],["A","Would you like a replacement or a refund?","A new one or your money back?"],["B","A replacement, please.","I want a new one."],["A","Certainly. Let me test the new one for you.","I will check that it works."],["B","Thank you for your help.","Showing appreciation."]],
+"expressions":[["faulty","not working properly"],["refund","money given back"],["replacement","a new item in exchange"]],
+"alternatives":["Replacement or refund? → “I'd prefer a refund.”","Do you have the receipt? → “I have the email confirmation.”"],
+"styles":[["I would like to report a fault with this product.","This thing's broken."],["We apologise for the inconvenience.","Sorry about that."]]}
+]

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "EnglishFlow",
+  "version": "1.0.0",
+  "description": "Offline-first English learning: grammar, quizzes, conversations and vocabulary.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://www.usingenglish.com/*"
+  ],
+  "background": { "service_worker": "background/service-worker.js", "type": "module" },
+  "action": {
+    "default_title": "EnglishFlow",
+    "default_popup": "popup/popup.html",
+    "default_icon": { "16": "assets/icons/icon-16.png", "32": "assets/icons/icon-32.png" }
+  },
+  "icons": {
+    "16": "assets/icons/icon-16.png",
+    "32": "assets/icons/icon-32.png",
+    "48": "assets/icons/icon-48.png",
+    "128": "assets/icons/icon-128.png"
+  }
+}
