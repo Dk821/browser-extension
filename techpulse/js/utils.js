@@ -25,6 +25,14 @@ export function hostname(url) {
   }
 }
 
+// The same article can be listed twice with different tracking parameters or a trailing slash.
+export function storyKey(s) {
+  if (!s.url) return s.id;
+  const u = new URL(s.url);
+  for (const name of [...u.searchParams.keys()]) if (name.startsWith('utm_')) u.searchParams.delete(name);
+  return `${u.hostname.replace(/^www\./, '')}${u.pathname.replace(/\/$/, '')}${u.search}${u.hash}`;
+}
+
 /** Unix seconds -> "5m ago", "3h ago", "2d ago" ... */
 export function relativeTime(unixSeconds, nowMs = Date.now()) {
   const t = Number(unixSeconds);

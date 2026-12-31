@@ -1,4 +1,4 @@
-import { loadStories, clearCache, searchHN } from './js/api.js';
+import { loadStories, clearCache, searchHN, mapLimit } from './js/api.js';
 import { filterByCategory, matchesCategory, labelFor, searchStories } from './js/filters.js';
 import * as bsky from './js/bluesky.js';
 import * as devto from './js/devto.js';
@@ -7,12 +7,16 @@ import * as rss from './js/rss.js';
 import * as lobsters from './js/lobsters.js';
 import * as conversations from './js/comments.js';
 import * as thumbs from './js/thumbs.js';
-import { relativeTime, formatCount, formatDate, discussionUrl } from './js/utils.js';
+import * as custom from './js/customfeeds.js';
+import { initFeedManager, refreshManager } from './js/feedmanager.js';
+import { relativeTime, formatCount, formatDate, discussionUrl, storyKey } from './js/utils.js';
 
 const PAGE = 20; // stories fetched per page for plain feeds
 const POOL_CHUNK = 100; // top-feed ids scanned per step for the AI / Coding / GitHub filters
 const MAX_CHUNKS = 3; // max steps per Load more click
 const MIN_NEW = 10; // stop scanning once this many new matches were found
+const SOURCES_AT_ONCE = 6; // more would make slow connections time out
+const RETRY_DELAY = 1000;
 
 // The Rundown AI RSS feed
 const RUNDOWN = { rss: 'https://rss.beehiiv.com/feeds/2R3C6Bt5wj.xml', label: 'Rundown AI' };
@@ -71,10 +75,11 @@ const NAMES = { hn: 'Hacker News', dd: 'daily.dev', bsky: 'Bluesky', rss: 'Rundo
 // What each source contributes when several are ticked
 const MAIN = { hn: HN_TABS.top, dd: DD_TABS.popular, bsky: BSKY_TABS.tech, rss: RUNDOWN, tc: TECHCRUNCH, ac: AUTOCAR, dev: DEV_TABS.top, xda: XDA, reg: REGISTER, eg: ENGADGET, hf: HUGGINGFACE, m1: MOTOR1, ae: AUTOEVOLUTION, bc: BLEEPING, vg: VERGE, lob: LOBSTERS, ars: ARS, ghb: GH_BLOG, cf: CLOUDFLARE, el: ELECTREK };
 let TABS = HN_TABS;
-// Tabs over the mixed list; they filter or re-order what is loaded (no extra requests)
+// Category dropdown of the mixed list; they filter or re-order what is loaded (no extra requests)
 const TOPICS = {
   '': 'All', popular: 'Popular', discussed: 'Discussed', ai: 'AI', software: 'Software',
   coding: 'Coding', trending: 'Trending', programming: 'Programming', security: 'Cyber', auto: 'Automobile',
+  personal: 'Personal Use', // only the user's own feeds, never keyword matches
 };
 // Engagement (comments count double) weighed against age. A story with no usable time counts as 30 days old.
 const trendingScore = (s) => {
@@ -87,6 +92,25 @@ const RANKS = {
   discussed: (s) => s.comments || 0,
   trending: trendingScore,
 };
+
+/* ---------- custom feeds: registered next to the built-in sources ---------- */
+
+let customKeys = []; // enabled custom feeds
+
+function registerFeeds(feeds) {
+  for (const k of [...Object.keys(SOURCES)].filter(custom.isCustomKey)) {
+    delete SOURCES[k];
+    delete NAMES[k];
+    delete MAIN[k];
+  }
+  customKeys = feeds.filter((f) => f.enabled).map((feed) => {
+    const k = custom.keyOf(feed);
+    MAIN[k] = { load: () => custom.load(feed), label: feed.name };
+    SOURCES[k] = { [k]: MAIN[k] };
+    NAMES[k] = feed.name;
+    return k;
+  });
+}
 
 /** One source keeps its own tabs; several are shown as a single mixed list. */
 function tabsFor(sources) {
@@ -111,8 +135,9 @@ const $panel = document.getElementById('settings-panel');
 let observer = null;
 
 const state = {
-  sources: ['hn'], // ticked in settings: hn | dd | bsky | rss
-  topic: '', // topic tab of the mixed list
+  picked: ['hn'], // built-in sources ticked in settings: hn | dd | bsky | rss
+  sources: ['hn'], // what is loaded: picked + enabled custom feeds
+  topic: '', // category picked for the mixed list
   failed: [], // sources that did not load in the mixed list
   token: '',
   errorMsg: '',
@@ -129,11 +154,13 @@ const state = {
 
 // Per-popup-session cache: tab -> { stories, offset, exhausted }. Switching tabs re-uses it.
 const tabData = new Map();
+let generation = 0; // bumped when caches are dropped, so late responses aren't cached
 
 // Shared scan of the top feed used by the AI / Coding / GitHub keyword tabs.
 const pool = { all: [], seen: new Set(), offset: 0, exhausted: false };
 
 function resetCaches() {
+  generation++;
   clearCache();
   tabData.clear();
   Object.assign(pool, { all: [], seen: new Set(), offset: 0, exhausted: false });
@@ -167,27 +194,41 @@ async function fetchPage(cfg, prev) {
   return { stories: r.stories, offset: offset + PAGE, exhausted: r.exhausted };
 }
 
-const storyKey = (s) => s.url || s.id;
 const fetchMain = (k, prev) => fetchPage(MAIN[k], prev);
+
+// Dropped connections, timeouts and server errors are worth a second try; refusals (4xx, token, permission) are not.
+const isTemporary = (err) => !err.code && (err instanceof TypeError || err.name === 'TimeoutError' || /timed out|HTTP 5|reach the feed/.test(err.message));
+
+async function withRetry(job) {
+  try {
+    return await job();
+  } catch (err) {
+    if (!isTemporary(err)) throw err;
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY));
+    return job();
+  }
+}
 
 /** Next page of every ticked source, newest first. A failing source doesn't hide the others. */
 async function fetchMix(keys, fetchOne, prev) {
   const parts = { ...(prev && prev.parts) };
   const due = keys.filter((k) => !parts[k]?.exhausted);
-  const results = await Promise.allSettled(due.map((k) => fetchOne(k, parts[k])));
-  if (due.length && results.every((r) => r.status === 'rejected')) throw results[0].reason;
+  const results = await mapLimit(due, SOURCES_AT_ONCE, (k) => withRetry(() => fetchOne(k, parts[k])));
+  if (due.length && results.every((r) => !r.ok)) throw results[0].error;
 
   const stories = prev ? [...prev.stories] : [];
-  const seen = new Set(stories.map(storyKey));
+  const seen = new Map(stories.map((s) => [storyKey(s), s]));
   const failed = [];
   results.forEach((r, i) => {
     const k = due[i];
-    if (r.status === 'rejected') { failed.push(NAMES[k]); return; }
+    if (!r.ok) { failed.push(NAMES[k]); return; }
     parts[k] = r.value;
     for (const s of r.value.stories) {
-      if (seen.has(storyKey(s))) continue;
-      seen.add(storyKey(s));
-      stories.push({ ...s, source: k, label: NAMES[k], tag: s.tags || s.label });
+      const first = seen.get(storyKey(s));
+      if (first) { if (custom.isCustomKey(k)) { first.custom = true; first.category = s.category; } continue; }
+      const story = { ...s, source: k, label: NAMES[k], tag: s.tags || s.label, custom: custom.isCustomKey(k) };
+      seen.set(storyKey(s), story);
+      stories.push(story);
     }
   });
   stories.sort((a, b) => (b.time || 0) - (a.time || 0));
@@ -196,12 +237,13 @@ async function fetchMix(keys, fetchOne, prev) {
 
 async function fetchFirst(tab) {
   const cfg = TABS[tab];
+  const started = generation;
   if (cfg.filter) {
     if (!pool.all.length) await extendPool();
     return syncFromPool(tab);
   }
   const d = cfg.mix ? await fetchMix(cfg.mix, fetchMain) : await fetchPage(cfg);
-  tabData.set(tab, d);
+  if (started === generation) tabData.set(tab, d);
   return d;
 }
 
@@ -466,7 +508,8 @@ function card(story) {
     img.addEventListener('error', () => { img.remove(); art.classList.remove('has-thumb'); }, { once: true });
     img.src = story.image;
     art.append(img);
-  } else if (thumbsOn && !story.discussUrl && hasArticle) { // only HN stories lack discussUrl
+  } else if (hasArticle && (story.own || (thumbsOn && !story.discussUrl))) { // only HN stories lack discussUrl
+    // Own feeds without a picture: use the article page's, where the extension may read that site
     art.dataset.url = story.url;
     observer?.observe(art);
   }
@@ -507,7 +550,7 @@ function render({ keepScroll = false } = {}) {
     frag.append(stateBox('error', 'Couldn’t load stories', state.errorMsg || 'Check your connection and try again.', true));
   } else {
     if (state.failed.length) frag.append(el('p', 'hint', `Couldn’t load ${state.failed.join(', ')}. Press refresh to try again.`));
-    const limited = state.sources.filter((k) => FEED_ONLY.includes(k));
+    const limited = state.sources.filter((k) => FEED_ONLY.includes(k) || custom.isCustomKey(k));
     if (state.term && limited.length) {
       frag.append(el('p', 'hint', `${limited.map((k) => NAMES[k]).join(', ')}: no search available, so only the latest stories are checked.`));
     }
@@ -515,12 +558,17 @@ function render({ keepScroll = false } = {}) {
     if (state.sources.length > 1) visible = applyFilters(visible);
     if (!state.stories.length) {
       frag.append(stateBox('empty', state.term ? `No results for “${state.term}”` : 'No matching stories found'));
+    } else if (!visible.length && state.sources.length > 1 && state.topic === 'personal' && !customKeys.length) {
+      frag.append(stateBox('empty', 'No feeds of your own yet', 'Add an RSS or Atom feed in Settings.'));
+    } else if (!visible.length && state.sources.length > 1 && state.topic === 'personal' && customKeys.every((k) => state.failed.includes(NAMES[k]))) {
+      frag.append(stateBox('error', 'Couldn’t load your feeds', 'Check your connection and try again.', true));
     } else if (!visible.length) {
       frag.append(stateBox('empty', 'No stories match your search or filters'));
     } else {
       for (const s of visible) frag.append(card(s));
     }
-    if (!state.exhausted) frag.append(moreButton());
+    // Feeds arrive whole, so there is nothing more to load for Personal Use
+    if (!state.exhausted && !(state.sources.length > 1 && state.topic === 'personal')) frag.append(moreButton());
   }
   $list.replaceChildren(frag);
   $list.scrollTop = keepScroll ? prevScroll : 0;
@@ -530,6 +578,7 @@ function render({ keepScroll = false } = {}) {
 
 const $filters = document.getElementById('filters');
 const $byTime = document.getElementById('filter-time');
+const $byTopic = document.getElementById('filter-topic');
 
 function applyFilters(stories) {
   const hours = Number($byTime.value) || 0; // 0 = any time
@@ -541,8 +590,9 @@ function applyFilters(stories) {
 
 // Look at the summary and daily.dev tag too; everything from The Rundown AI and Hugging Face counts as AI.
 function matchesTopic(s) {
+  if (state.topic === 'personal') return Boolean(s.custom);
   if (!state.topic || (state.topic === 'ai' && (s.source === 'rss' || s.source === 'hf')) || (state.topic === 'auto' && ['ac', 'm1', 'ae', 'el'].includes(s.source))
-    || (state.topic === 'security' && s.source === 'bc')) return true;
+    || (state.topic === 'security' && s.source === 'bc') || s.category === state.topic) return true; // custom feed filed under this tab
   // RSS feeds have no points or comments, so they can't be ranked by them
   if (RANKS[state.topic]) return RANKS[state.topic](s) > 0;
   return matchesCategory(state.topic, { title: `${s.title} ${s.summary || ''} ${s.tag || ''}`, host: s.host || '' });
@@ -550,10 +600,14 @@ function matchesTopic(s) {
 
 function resetFilters(sources) {
   $byTime.value = '0';
-  $filters.hidden = sources.length < 2;
+  $filters.hidden = sources.length < 2 || $list.hidden; // stays hidden behind settings
 }
 
 $byTime.addEventListener('change', () => { if (state.status === 'ready') render(); });
+$byTopic.addEventListener('change', () => { // only filters what is already loaded
+  state.topic = $byTopic.value;
+  if (state.status === 'ready') render();
+});
 
 /* ---------- article view inside the popup ---------- */
 
@@ -565,7 +619,7 @@ function setView(view) { // 'list' | 'settings' | 'detail'
   const list = view === 'list';
   if (!list && !$list.hidden) listScroll = $list.scrollTop;
   $list.hidden = !list;
-  $tabs.hidden = !list;
+  $tabs.hidden = !list || state.sources.length > 1; // the mixed list has a dropdown instead
   $filters.hidden = !list || state.sources.length < 2;
   document.querySelector('.search').hidden = view === 'detail';
   $panel.hidden = view !== 'settings';
@@ -737,17 +791,11 @@ async function fillDetail(story, { media, desc, extra }) {
 $tabs.addEventListener('click', (e) => {
   const btn = e.target.closest('.tab');
   if (!btn) return;
-  const mixed = state.sources.length > 1;
-  if (!mixed && btn.dataset.tab === state.tab && !state.term) return;
+  if (btn.dataset.tab === state.tab && !state.term) return;
   for (const t of $tabs.querySelectorAll('.tab')) {
     const on = t === btn;
     t.classList.toggle('active', on);
     t.setAttribute('aria-selected', String(on));
-  }
-  if (mixed) { // topic tabs only filter what is already loaded
-    state.topic = btn.dataset.tab;
-    if (state.status === 'ready') render();
-    return;
   }
   $search.value = '';
   document.body.classList.remove('searching');
@@ -770,7 +818,7 @@ let searchTimer = 0;
 function commitSearch() {
   clearTimeout(searchTimer);
   const term = $search.value.trim();
-  // In the mixed list the topic tabs still apply to results, so they aren't dimmed.
+  // In the mixed list there are no tabs to dim.
   document.body.classList.toggle('searching', Boolean(term) && state.sources.length === 1);
   if (term) {
     if (term !== state.term) runSearch(term);
@@ -789,6 +837,23 @@ $refresh.addEventListener('click', () => {
   if (state.term) runSearch(state.term); else load(state.tab, { force: true });
 });
 
+
+// Logo: back to the start of the home feed, with search and filters cleared
+document.getElementById('home').addEventListener('click', () => {
+  clearTimeout(searchTimer);
+  $search.value = '';
+  document.body.classList.remove('searching');
+  state.topic = '';
+  $byTopic.value = '';
+  $byTime.value = '0';
+  setView('list');
+  $tabs.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', i === 0);
+    t.setAttribute('aria-selected', String(i === 0));
+  });
+  $tabs.scrollLeft = 0;
+  load(Object.keys(TABS)[0]); // cached, so no new requests
+});
 
 /* ---------- optional thumbnails ---------- */
 
@@ -847,9 +912,9 @@ $thumbs.addEventListener('click', async () => {
 
 function buildTabs() {
   const frag = document.createDocumentFragment();
-  const entries = state.sources.length > 1
-    ? Object.entries(TOPICS)
-    : Object.entries(TABS).map(([key, cfg]) => [key, cfg.label]);
+  const mixed = state.sources.length > 1;
+  $byTopic.replaceChildren(...(mixed ? Object.entries(TOPICS).map(([key, label]) => new Option(label, key)) : []));
+  const entries = mixed ? [] : Object.entries(TABS).map(([key, cfg]) => [key, cfg.label]);
   entries.forEach(([key, label], i) => {
     const b = el('button', 'tab' + (i === 0 ? ' active' : ''), label);
     b.type = 'button';
@@ -862,12 +927,17 @@ function buildTabs() {
   $tabs.scrollLeft = 0;
 }
 
-function applySources(sources) {
+function applySources(picked) {
+  state.picked = picked;
+  let sources = [...picked, ...customKeys];
+  if (!sources.length) sources = ['hn'];
   state.sources = sources;
+  listScroll = 0;
   TABS = tabsFor(sources);
-  $thumbs.hidden = !sources.includes('hn') || !thumbs.hasPermissionApi();
+  $thumbs.hidden = !(sources.includes('hn') || sources.some(custom.isCustomKey)) || !thumbs.hasPermissionApi();
   state.topic = '';
   buildTabs();
+  $tabs.hidden = $list.hidden || sources.length > 1;
   resetFilters(sources);
   resetCaches();
   state.term = '';
@@ -887,6 +957,7 @@ function showSettings(show) {
     $token.value = state.token;
     tick(state.sources);
     $msg.textContent = '';
+    refreshManager();
   }
 }
 
@@ -895,7 +966,7 @@ $settings.addEventListener('click', () => showSettings($panel.hidden));
 document.getElementById('save').addEventListener('click', async () => {
   const sources = boxes.filter((b) => b.checked && SOURCES[b.value]).map((b) => b.value);
   const token = $token.value.trim();
-  if (!sources.length) { $msg.textContent = 'Tick at least one news source.'; return; }
+  if (!sources.length && !customKeys.length) { $msg.textContent = 'Tick at least one news source.'; return; }
   if (sources.includes('dd')) {
     if (!token) { $msg.textContent = 'Paste your daily.dev token, or untick daily.dev.'; return; }
     let ok = false;
@@ -911,11 +982,11 @@ document.getElementById('save').addEventListener('click', async () => {
 document.getElementById('clear-token').addEventListener('click', async () => {
   $token.value = '';
   state.token = '';
-  const rest = state.sources.filter((k) => k !== 'dd');
-  const sources = rest.length ? rest : ['hn'];
+  const rest = state.picked.filter((k) => k !== 'dd');
+  const sources = rest.length || customKeys.length ? rest : ['hn'];
   await dd.saveSettings({ sources, token: '' });
   $msg.textContent = 'Token removed.';
-  tick(sources);
+  tick(sources.length ? sources : customKeys);
   if (state.sources.includes('dd')) applySources(sources);
 });
 
@@ -924,5 +995,11 @@ document.getElementById('clear-token').addEventListener('click', async () => {
   try { saved = await dd.getSettings(); } catch { /* storage unavailable */ }
   state.token = saved.token;
   const sources = saved.sources.filter((k) => SOURCES[k] && (k !== 'dd' || saved.token));
-  applySources(sources.length ? sources : ['hn']);
+  const { feeds, draft } = await initFeedManager((next) => {
+    registerFeeds(next);
+    applySources(state.picked);
+  });
+  registerFeeds(feeds);
+  applySources(sources);
+  if (draft) { setView('settings'); tick(state.sources); $token.value = state.token; }
 })();

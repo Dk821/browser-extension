@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TechPulse",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Trending technology news from Hacker News in a compact, privacy-first popup. No tracking, no analytics.",
   "action": {
     "default_title": "TechPulse",

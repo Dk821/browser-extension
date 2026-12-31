@@ -9,8 +9,9 @@
 <body>
   <header class="header">
     <div class="brand">
-      <img src="assets/icons/icon48.png" alt="" width="24" height="24" class="logo">
-      <h1>TechPulse</h1>
+      <h1><button id="home" class="home" type="button" title="Home">
+        <img src="assets/icons/icon48.png" alt="" width="24" height="24" class="logo">TechPulse
+      </button></h1>
       <span class="live"><span class="dot" aria-hidden="true"></span>Live News</span>
     </div>
     <div class="actions">
@@ -42,6 +43,7 @@
   </nav>
 
   <div id="filters" class="filters" hidden>
+    <select id="filter-topic" aria-label="Filter by category"></select>
     <select id="filter-time" aria-label="Filter by time">
       <option value="0">Any time</option>
       <option value="6">Last 6 hours</option>
@@ -96,6 +98,24 @@
       <input id="token" type="password" placeholder="Paste token" autocomplete="off" spellcheck="false">
       <p class="hint">Create one at <a href="https://app.daily.dev/settings/api" target="_blank" rel="noopener noreferrer">daily.dev settings → API</a>. The token is stored only in this browser and sent only to api.daily.dev. Saving asks the browser for access to api.daily.dev.</p>
       <button id="clear-token" class="more-sm" type="button">Remove token</button>
+    </div>
+    <div class="token-card">
+      <h2 id="feed-title">Add RSS Feed</h2>
+      <p class="hint">Enabled feeds are mixed with your ticked sources. Changes here are saved at once. The browser asks for access to the feed’s site.</p>
+      <form id="feed-form" class="feed-form" novalidate>
+        <label class="field" for="feed-name">Feed name</label>
+        <input id="feed-name" type="text" maxlength="40" autocomplete="off">
+        <label class="field" for="feed-url">RSS / Atom URL</label>
+        <input id="feed-url" type="url" placeholder="https://example.com/feed.xml" autocomplete="off" spellcheck="false">
+        <label class="field" for="feed-category">Category</label>
+        <select id="feed-category"></select>
+        <div class="row">
+          <button id="feed-submit" class="retry" type="submit">Add Feed</button>
+          <button id="feed-cancel" class="more-sm" type="button" hidden>Cancel</button>
+        </div>
+      </form>
+      <p id="feed-status" class="hint" role="status"></p>
+      <ul id="feed-list" class="feed-list" aria-label="Your feeds"></ul>
     </div>
     <div class="save-bar">
       <p id="settings-msg" class="hint" role="status"></p>

@@ -52,13 +52,16 @@ TechPulse is a news popup for Chrome and Microsoft Edge. It collects technology,
 
 **Two or more sources ticked:** one mixed list, newest first, with a time filter (any time, 6 hours, 24 hours, 7 days).
 
-| Tab | Shows |
+The categories are picked from a dropdown next to the time filter.
+
+| Category | Shows |
 |---|---|
 | All | Everything, newest first |
 | Popular | Most points first |
 | Discussed | Most comments first |
 | Trending | Points and comments weighed against age |
 | AI, Software, Coding, Programming, Cyber, Automobile | Keyword matches |
+| Personal Use | Only your own RSS / Atom feeds |
 
 Stories without points or comments (the five feed sources) do not appear in Popular, Discussed or Trending.
 
@@ -84,6 +87,8 @@ js/dailydev.js   daily.dev API and saved settings
 js/bluesky.js    Bluesky feeds
 js/devto.js      DEV Community API
 js/rss.js        RSS feeds and news sitemap
+js/customfeeds.js  user-added feeds: storage, site access, loading
+js/feedmanager.js  add / edit / enable / delete feeds in settings
 js/comments.js   conversations (HN, daily.dev, Bluesky, DEV)
 js/thumbs.js     article previews and opening paragraphs
 js/filters.js    topic keywords, labels, local search
@@ -98,9 +103,10 @@ assets/icons/    16, 48 and 128 px icons
 | `storage` | Remember ticked sources and the daily.dev token |
 | Hacker News, Algolia, beehiiv, TechCrunch, Autocar India, dev.to, XDA, The Register, Engadget, Hugging Face, Motor1, autoevolution, Lobsters, BleepingComputer, The Verge, Ars Technica, GitHub Blog, Cloudflare Blog, Electrek | Load news (required) |
 | `api.daily.dev` | Asked when daily.dev is saved |
+| A custom feed's site | Optional, asked when a feed is added or enabled |
 | All websites | Optional, asked for previews and article text on other sites |
 
-- Stored in `chrome.storage.local`: `sources` and `ddToken`.
+- Stored in `chrome.storage.local`: `sources`, `ddToken` and `customFeeds`.
 - The token is sent only to `api.daily.dev`. Do not put it in the code or in git.
 - No analytics or tracking.
 
